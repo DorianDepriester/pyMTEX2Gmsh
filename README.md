@@ -18,11 +18,11 @@ polycrystals imaged by EBSD.
 ## Install
 
 ```bash
-pip install pymtex2gmsh[mesh,plot]   # gmsh SDK for meshing, matplotlib for plotting
+pip install pymtex2gmsh          # includes the Gmsh Python SDK used for meshing
+pip install pymtex2gmsh[plot]    # + matplotlib, only needed for GmshGeo.plot()
 ```
 
-Requirements: Python >= 3.12 (required by `mtex` 1.0), `mtex` (the Python port of MTEX), `numpy`, `scipy`.
-Meshing additionally needs the `gmsh` Python SDK; plotting needs `matplotlib`.
+Requirements: Python >= 3.12 (required by `mtex` 1.0), `mtex` (the Python port of MTEX), `numpy`, `scipy`, `gmsh` (Python SDK).
 
 ## Quickstart
 

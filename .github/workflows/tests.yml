@@ -35,9 +35,9 @@ jobs:
           python-version: "3.12"
       - name: Install system libs needed by the Gmsh wheel (headless)
         run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libgl1
-      - name: Install package and test deps (with Gmsh)
+      - name: Install package and test deps (Gmsh SDK is a core dependency)
         run: |
           python -m pip install --upgrade pip
-          pip install -e .[test-all]
+          pip install -e .[test]
       - name: Run meshing integration tests
         run: python -m pytest tests/ -q -m integration -p no:cacheprovider
