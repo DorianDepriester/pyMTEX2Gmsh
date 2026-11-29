@@ -1,5 +1,7 @@
 # pyMTEX2Gmsh
 
+[![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
+
 Generate a conforming mesh from EBSD data processed with Python and MTEX.
 
 **pyMTEX2Gmsh** is a 100% Python port of the Matlab toolbox

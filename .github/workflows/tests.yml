@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+    branches: [main, "vibe/*"]
+  pull_request:
+
+jobs:
+  # Unit tests only: no Gmsh SDK needed, fast, on several Python versions
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and test deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[test]
+      - name: Run unit tests
+        run: python -m pytest tests/ -q -m "not integration" -p no:cacheprovider
+
+  # Integration tests: run the Gmsh SDK on generated .geo files
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system libs needed by the Gmsh wheel (headless)
+        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libgl1
+      - name: Install package and test deps (with Gmsh)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[test-all]
+      - name: Run meshing integration tests
+        run: python -m pytest tests/ -q -m integration -p no:cacheprovider

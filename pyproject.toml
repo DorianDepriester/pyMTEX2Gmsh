@@ -25,7 +25,8 @@ dependencies = [
 [project.optional-dependencies]
 mesh = ["gmsh>=4.11"]       # Gmsh Python SDK, used to run the meshing
 plot = ["matplotlib"]
-test = ["pytest", "gmsh>=4.11", "matplotlib"]
+test = ["pytest", "matplotlib"]                    # unit tests only (no Gmsh needed)
+test-all = ["pytest", "matplotlib", "gmsh>=4.11"]  # unit + meshing integration tests
 
 [tool.setuptools.packages.find]
 where = ["src"]

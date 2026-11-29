@@ -8,7 +8,7 @@ import pytest
 from pymtex2gmsh import GmshGeo, LocalSize
 from conftest import requires_gmsh
 
-pytestmark = requires_gmsh
+pytestmark = [requires_gmsh, pytest.mark.integration]
 
 
 def _mesh_stats(path, dim):
