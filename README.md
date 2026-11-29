@@ -21,7 +21,7 @@ polycrystals imaged by EBSD.
 pip install pymtex2gmsh[mesh,plot]   # gmsh SDK for meshing, matplotlib for plotting
 ```
 
-Requirements: Python >= 3.10, `mtex` (the Python port of MTEX), `numpy`, `scipy`.
+Requirements: Python >= 3.12 (required by `mtex` 1.0), `mtex` (the Python port of MTEX), `numpy`, `scipy`.
 Meshing additionally needs the `gmsh` Python SDK; plotting needs `matplotlib`.
 
 ## Quickstart
