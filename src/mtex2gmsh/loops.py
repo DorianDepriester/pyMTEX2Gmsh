@@ -14,7 +14,7 @@ from .graph import euler_path
 def unique_loops(grains) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """Remove duplicated line loops.
 
-    ``grains`` is the grain table of a :class:`~pymtex2gmsh.GmshGeo` (a sequence
+    ``grains`` is the grain table of a :class:`~mtex2gmsh.GmshGeo` (a sequence
     of objects with ``outer_loop`` and ``inner_loops`` attributes of signed
     segment ids). Returns ``(line_loops, plane_surfaces)`` where
     ``plane_surfaces[i]`` gives, for grain ``i``, the indices (1-based) of its

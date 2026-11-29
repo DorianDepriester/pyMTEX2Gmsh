@@ -1,4 +1,4 @@
-"""pyMTEX2Gmsh: generate conforming meshes from EBSD data processed with the Python port of MTEX.
+"""MTEX2Gmsh: generate conforming meshes from EBSD data processed with the Python port of MTEX.
 
 Python port of the Matlab toolbox MTEX2Gmsh (Depriester & Kubler, JOSS 2020,
 https://doi.org/10.21105/joss.02094), based on the ``mtex`` Python package and
@@ -7,7 +7,7 @@ the Gmsh Python SDK.
 Example::
 
     import mtex
-    from pymtex2gmsh import GmshGeo, LocalSize
+    from mtex2gmsh import GmshGeo, LocalSize
 
     ebsd = mtex.mtexdata('small')
     grains = mtex.calcGrains(ebsd[ebsd.isIndexed])

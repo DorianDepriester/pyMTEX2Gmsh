@@ -23,7 +23,7 @@ def run_gmsh(geo_path: str, out_path: str, verbosity: int = 4) -> int:
     except ImportError as exc:
         raise GmshRunError(
             "The Gmsh Python SDK is required to run the meshing. It is a core dependency of "
-            "pymtex2gmsh; reinstall with 'pip install --force-reinstall pymtex2gmsh' or 'pip install gmsh'."
+            "mtex2gmsh; reinstall with 'pip install --force-reinstall mtex2gmsh' or 'pip install gmsh'."
         ) from exc
     initialized = False
     try:

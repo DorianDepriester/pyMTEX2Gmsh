@@ -160,7 +160,7 @@ def write_geo(G, path: str, o: MeshOptions, a_seg: np.ndarray | None = None) -> 
     medium_element_size_name = "e_med"
 
     lines: list[str] = []
-    lines.append(f"// File generated with pyMTEX2Gmsh on {datetime.now():%Y-%m-%d %H:%M:%S}\n")
+    lines.append(f"// File generated with MTEX2Gmsh on {datetime.now():%Y-%m-%d %H:%M:%S}\n")
     lines.append("// Mesh parameters")
     lines.append(f"{thickness_name}={_fmt(thickness)};")
     lines.append(f"{default_element_size_name}={_fmt(default_element_size)};")

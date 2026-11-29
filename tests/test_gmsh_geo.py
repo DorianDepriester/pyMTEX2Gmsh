@@ -4,7 +4,7 @@ import re
 import numpy as np
 import pytest
 
-from pymtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize
 
 
 @pytest.fixture(scope="module")

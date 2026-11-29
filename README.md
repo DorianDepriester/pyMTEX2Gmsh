@@ -1,10 +1,10 @@
-# pyMTEX2Gmsh
+# MTEX2Gmsh (Python)
 
 [![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
 
 Generate a conforming mesh from EBSD data processed with Python and MTEX.
 
-**pyMTEX2Gmsh** is a 100% Python port of the Matlab toolbox
+**MTEX2Gmsh** (Python package `mtex2gmsh`, this repository `pyMTEX2Gmsh`) is a 100% Python port of the Matlab toolbox
 [MTEX2Gmsh](https://github.com/DorianDepriester/MTEX2Gmsh) (Depriester & Kubler,
 JOSS 2020, [doi:10.21105/joss.02094](https://doi.org/10.21105/joss.02094)). It
 converts grains reconstructed with the [Python port of
@@ -18,8 +18,8 @@ polycrystals imaged by EBSD.
 ## Install
 
 ```bash
-pip install pymtex2gmsh          # includes the Gmsh Python SDK used for meshing
-pip install pymtex2gmsh[plot]    # + matplotlib, only needed for GmshGeo.plot()
+pip install mtex2gmsh          # includes the Gmsh Python SDK used for meshing
+pip install mtex2gmsh[plot]    # + matplotlib, only needed for GmshGeo.plot()
 ```
 
 Requirements: Python >= 3.12 (required by `mtex` 1.0), `mtex` (the Python port of MTEX), `numpy`, `scipy`, `gmsh` (Python SDK).
@@ -28,7 +28,7 @@ Requirements: Python >= 3.12 (required by `mtex` 1.0), `mtex` (the Python port o
 
 ```python
 import mtex
-from pymtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize
 
 ebsd = mtex.mtexdata('small')              # example dataset shipped with MTEX
 grains = mtex.calcGrains(ebsd[ebsd.isIndexed])

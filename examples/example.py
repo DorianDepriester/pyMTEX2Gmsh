@@ -1,4 +1,4 @@
-"""Example: generate a conforming mesh from EBSD data with pyMTEX2Gmsh.
+"""Example: generate a conforming mesh from EBSD data with MTEX2Gmsh.
 
 Port of the Matlab documentation examples (example.m, meshing.m,
 AdvancedMeshing.m). Run with:  python examples/example.py
@@ -9,7 +9,7 @@ import os
 
 import mtex
 
-from pymtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize
 
 OUT = os.path.join(os.path.dirname(__file__), "output")
 os.makedirs(OUT, exist_ok=True)

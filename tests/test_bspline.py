@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.interpolate import BSpline
 
-from pymtex2gmsh.bspline import bspline, bspline_auto
+from mtex2gmsh.bspline import bspline, bspline_auto
 
 
 @pytest.mark.parametrize("p", [3, 4, 6, 9])

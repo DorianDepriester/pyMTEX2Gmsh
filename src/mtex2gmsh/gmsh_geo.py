@@ -4,7 +4,7 @@ Port of the Matlab ``@gmshGeo`` class. Construct it from an ``mtex.grain2d``
 object (e.g. ``grains = mtex.calcGrains(ebsd)``)::
 
     import mtex
-    from pymtex2gmsh import GmshGeo
+    from mtex2gmsh import GmshGeo
 
     ebsd = mtex.mtexdata('small')
     grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
@@ -245,7 +245,7 @@ class GmshGeo:
         if export_geo:
             path_to_geo = filepath
         else:
-            fd, path_to_geo = tempfile.mkstemp(suffix=".geo", prefix="pymtex2gmsh_")
+            fd, path_to_geo = tempfile.mkstemp(suffix=".geo", prefix="mtex2gmsh_")
             os.close(fd)
         try:
             write_geo(G, path_to_geo, o, a_seg=a_seg)

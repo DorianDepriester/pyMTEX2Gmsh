@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pymtex2gmsh"
+name = "mtex2gmsh"
 version = "0.1.0"
 description = "Generate conforming 2D/3D meshes from EBSD data processed with the Python port of MTEX (mtex) and Gmsh"
 readme = "README.md"
