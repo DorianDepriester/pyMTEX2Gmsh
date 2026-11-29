@@ -1,7 +1,7 @@
 import numpy as np
 
-from pymtex2gmsh import compute_segments, find_singular_points
-from pymtex2gmsh.mtex_compat import vtx_on_bounds
+from mtex2gmsh import compute_segments, find_singular_points
+from mtex2gmsh.mtex_compat import vtx_on_bounds
 
 
 def _seg_ends(segments, cid):

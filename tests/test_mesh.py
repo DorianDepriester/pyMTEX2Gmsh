@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pytest
 
-from pymtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize
 from conftest import requires_gmsh
 
 pytestmark = [requires_gmsh, pytest.mark.integration]

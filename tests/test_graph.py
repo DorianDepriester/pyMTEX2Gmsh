@@ -1,6 +1,6 @@
 import numpy as np
 
-from pymtex2gmsh.graph import euler_path
+from mtex2gmsh.graph import euler_path
 
 
 def test_euler_path_square():
