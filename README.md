@@ -1,5 +1,7 @@
 # pyMTEX2Gmsh
 
+[![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
+
 Generate a conforming mesh from EBSD data processed with Python and MTEX.
 
 **pyMTEX2Gmsh** is a 100% Python port of the Matlab toolbox
@@ -19,7 +21,7 @@ polycrystals imaged by EBSD.
 pip install pymtex2gmsh[mesh,plot]   # gmsh SDK for meshing, matplotlib for plotting
 ```
 
-Requirements: Python >= 3.10, `mtex` (the Python port of MTEX), `numpy`, `scipy`.
+Requirements: Python >= 3.12 (required by `mtex` 1.0), `mtex` (the Python port of MTEX), `numpy`, `scipy`.
 Meshing additionally needs the `gmsh` Python SDK; plotting needs `matplotlib`.
 
 ## Quickstart
