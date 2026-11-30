@@ -168,6 +168,23 @@ def test_plot_mesh_3d_skin_png(tmp_path, G):
     assert len(ax.collections) > 0
 
 
+def test_plot_mesh_quad_and_hex(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from mtex2gmsh.gmsh_runner import read_surface_mesh
+
+    for et in ("Quad", "Hex"):
+        out = tmp_path / f"mesh_{et.lower()}.msh"
+        assert G.mesh(str(out), element_type=et, element_size=8.0) == 0
+        png = tmp_path / f"mesh_{et.lower()}.png"
+        G.plot_mesh(str(out), output_file=str(png))
+        assert png.exists() and png.stat().st_size > 1000
+        _, groups = read_surface_mesh(str(out))
+        corners = {len(p) for _, polys, _ in groups for p in polys}
+        assert 4 in corners  # quadrilateral elements/faces are rendered
+
+
 def test_mesh_small_dataset(tmp_path, grains_small):
     G = GmshGeo(grains_small)
     out = tmp_path / "small_tri.msh"
