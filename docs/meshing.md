@@ -59,9 +59,11 @@ These are exercised (in a lighter form, on the `small` dataset) in
 
 `mtex2gmsh.plot_mesh(filepath, output_file=...)` reads a `.msh` file written by
 `mesh()` and draws it with matplotlib: surface elements are filled and colored
-by physical group (i.e. by grain); 3D meshes are shown as their outer skin
-projected on the XY plane. Passing `output_file` exports the figure (PNG, SVG,
-PDF — format inferred from the extension):
+by physical group (i.e. by grain); 3D meshes are shown projected on the XY
+plane — by default only the **top faces** (`top_view=True`), so the back faces
+(z=0, e.g. of a `medium`) do not cover the ROI; pass `top_view=False` to draw
+the whole outer skin. Passing `output_file` exports the figure (PNG, SVG, PDF —
+format inferred from the extension):
 
 ```python
 G.mesh('small_tri.msh', element_type='Tri', element_size=100)
@@ -69,7 +71,8 @@ plot_mesh('small_tri.msh', output_file='small_tri.png')   # export a PNG
 plot_mesh('small_tri.msh')                                # interactive plot
 ```
 
-See the executed example {doc}`/auto_gallery/plot_mesh_visualization`.
+See the executed examples {doc}`/auto_gallery/plot_3d_and_medium` (2D, 3D and
+medium meshes drawn with `plot_mesh`).
 
 ## Physical groups
 

@@ -57,7 +57,7 @@ _VOLUME_FACES = {
 }
 
 
-def read_surface_mesh(filepath: str):
+def read_surface_mesh(filepath: str, top_view: bool = True):
     """Read a Gmsh mesh file and extract its surface elements, grouped by physical group.
 
     Returns ``(coords, groups)``: ``coords`` is the ``(n, 2)`` XY array of the
@@ -67,8 +67,11 @@ def read_surface_mesh(filepath: str):
     elements are rendered correctly) and ``lines`` a list of ``(k, 2)`` arrays
     (1D elements). For 3D meshes (whose ``.msh`` usually stores only the volume
     elements), the outer skin is rebuilt from the volume elements: a face seen
-    only once is on the boundary. The Gmsh SDK is imported lazily, like in
-    :func:`run_gmsh`.
+    only once is on the boundary. With ``top_view=True`` (default), only the
+    top faces of that skin are kept (all their nodes at the maximum z), so that
+    projecting on XY shows the upper surface and not the back (z=0) faces;
+    pass ``top_view=False`` to get the whole skin. The Gmsh SDK is imported
+    lazily, like in :func:`run_gmsh`.
     """
     try:
         import gmsh
@@ -84,7 +87,8 @@ def read_surface_mesh(filepath: str):
         gmsh.option.setNumber("General.Verbosity", 1)
         gmsh.open(str(filepath))
         node_tags, node_coords, _ = gmsh.model.mesh.getNodes()
-        coords = np.asarray(node_coords, dtype=float).reshape(-1, 3)[:, :2]
+        coords3 = np.asarray(node_coords, dtype=float).reshape(-1, 3)
+        coords = coords3[:, :2]
         index_of = {int(t): i for i, t in enumerate(node_tags)}
 
         surf_label, vol_label, line_label = {}, {}, {}
@@ -134,9 +138,14 @@ def read_surface_mesh(filepath: str):
                         face_count[key] = face_count.get(key, 0) + 1
                         face_nodes[key] = fn
                         face_owner[key] = label
+        zmax = float(coords3[:, 2].max())
+        ztol = 1e-9 * max(float(np.ptp(coords3[:, 2])), 1.0)
         for key, count in face_count.items():
             if count == 1:
-                bucket(face_owner[key])["polys"].append(coords[[index_of[t] for t in face_nodes[key]]])
+                fn = face_nodes[key]
+                if top_view and float(coords3[[index_of[t] for t in fn], 2].min()) < zmax - ztol:
+                    continue  # back (bottom) or lateral face: hidden in a top view
+                bucket(face_owner[key])["polys"].append(coords[[index_of[t] for t in fn]])
 
         return coords, [(label, g["polys"], g["lines"]) for label, g in groups.items()]
     except GmshRunError:

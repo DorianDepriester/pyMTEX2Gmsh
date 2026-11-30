@@ -5,13 +5,12 @@ from __future__ import annotations
 from .gmsh_runner import read_surface_mesh
 
 
-def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, legend=False, dpi=150):
+def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, legend=False, dpi=150, top_view=True):
     """Plot the mesh stored in ``filepath`` (e.g. written by :meth:`mtex2gmsh.GmshGeo.mesh`).
 
     Surface elements are filled and colored by physical group (i.e. by grain);
-    for 3D meshes the outer skin of the volumes is shown, projected on the XY
-    plane. 1D elements (if any) are drawn as lines. Quadratic elements are
-    rendered through their corner nodes.
+    3D meshes are shown projected on the XY plane. 1D elements (if any) are
+    drawn as lines. Quadratic elements are rendered through their corner nodes.
 
     Parameters:
         filepath: path of the ``.msh`` file to read (with the Gmsh SDK).
@@ -22,13 +21,16 @@ def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, 
         linewidth: width of the element edges.
         legend: if True, add a legend with the physical group names.
         dpi: resolution of the exported figure.
+        top_view: for 3D meshes, show only the top faces of the outer skin (all
+            nodes at max z), so the back faces (z=0) of e.g. the medium are not
+            drawn over the ROI; ``False`` shows the whole skin.
 
     Returns the matplotlib axes.
     """
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
 
-    _, groups = read_surface_mesh(filepath)
+    _, groups = read_surface_mesh(filepath, top_view=top_view)
     if ax is None:
         fig, ax = plt.subplots(figsize=(7, 7))
     else:

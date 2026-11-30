@@ -10,9 +10,10 @@ Also shown: dumping the raw `.geo` file and exporting grain properties.
 
 import os
 
+import matplotlib.pyplot as plt
 import mtex
 
-from mtex2gmsh import GmshGeo
+from mtex2gmsh import GmshGeo, plot_mesh
 
 OUT = "output"
 os.makedirs(OUT, exist_ok=True)
@@ -49,3 +50,15 @@ G.export_grain_props(os.path.join(OUT, "grains.csv"))
 print("\nGenerated files:")
 for f in sorted(os.listdir(OUT)):
     print(f"  {f:<18} {os.path.getsize(os.path.join(OUT, f)):>9} bytes")
+
+# ------------------------------------------------- visualize with plot_mesh
+# 2D mesh: surface elements colored by grain
+fig, ax = plt.subplots(figsize=(7, 7))
+plot_mesh(os.path.join(OUT, "periodic_x.msh"), ax=ax)
+plt.show()
+
+# 3D mesh with a medium: only the top faces (max z) are drawn by default
+# (top_view=True), so the back faces (z=0) of the medium do not cover the ROI
+fig, ax = plt.subplots(figsize=(7, 7))
+plot_mesh(os.path.join(OUT, "medium.msh"), ax=ax)
+plt.show()

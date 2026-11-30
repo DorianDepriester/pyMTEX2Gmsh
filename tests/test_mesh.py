@@ -185,6 +185,27 @@ def test_plot_mesh_quad_and_hex(tmp_path, G):
         assert 4 in corners  # quadrilateral elements/faces are rendered
 
 
+def test_plot_mesh_3d_medium_top_view(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from mtex2gmsh.gmsh_runner import read_surface_mesh
+
+    s = G.size().roi
+    out = tmp_path / "mesh_med.msh"
+    medium = (s[0] * 1.5, s[1] * 1.5, 8.0)
+    assert G.mesh(str(out), element_type="Tet", element_size=8.0, medium=medium, medium_element_size=16.0) == 0
+    _, g_top = read_surface_mesh(str(out), top_view=True)
+    _, g_all = read_surface_mesh(str(out), top_view=False)
+    n_top = sum(len(p) for _, p, _ in g_top)
+    n_all = sum(len(p) for _, p, _ in g_all)
+    # top view keeps only the upper faces: strictly fewer polygons than the whole skin
+    assert 0 < n_top < n_all
+    png = tmp_path / "med.png"
+    plot_mesh(str(out), output_file=str(png))  # top_view=True by default
+    assert png.exists() and png.stat().st_size > 1000
+
+
 def test_mesh_small_dataset(tmp_path, grains_small):
     G = GmshGeo(grains_small)
     out = tmp_path / "small_tri.msh"
