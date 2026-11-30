@@ -39,7 +39,17 @@ G.mesh('small.msh')                        # 3D mesh of linear wedge elements (d
 G.mesh('small_tri.msh', element_type='Tri', element_size=100)   # 2D triangular mesh
 G.savegeo('geometry.geo')                  # dump only the Gmsh geometry
 G.export_grain_props('grains.csv')         # grain ids, phases, Euler orientations
+
+G.plot()   # plot the geometry (matplotlib)
 ```
+
+> **Note on the plot:** `G.plot()` shows a perfectly rectangular domain border with
+> straight border segments — this is by design (same as the Matlab toolbox):
+> `GmshGeo` snaps the ROI border onto its bounding rectangle and creates sharp corners
+> (pass `rectangular_roi=False` to `GmshGeo(...)` to keep the raw border), and border
+> segments are straight lines between singular points. The *internal* grain boundaries
+> follow the MTEX grain-boundary edges exactly (verified edge-by-edge against
+> `grains.boundary.F`), so the mesh conforms to the grains.
 
 A complete runnable script is provided in [`examples/example.py`](examples/example.py).
 
