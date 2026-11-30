@@ -20,15 +20,15 @@ grains = mtex.calcGrains(ebsd)
 
 
 ##########################################
-# Construct the meshable geometry
+# Construct the meshable geometry:
 G = GmshGeo(grains.smoothBoundary())
 print(G)
 
 ###########################################################
-# Add the surrounding medium and mesh the geometry
+# Add the surrounding medium and mesh the geometry:
 msh = os.path.join(OUT, "titanium_medium.msh")
 v = 0 # Set verbosity to 0 to skip messages
-G.mesh(msh, element_size = 40, medium = [2000, 2000, 200], medium_element_size = 180, verbosity = 0)
+G.mesh(msh, element_size = 40, medium = [2000, 2000, 200], medium_element_size = 180, verbosity = v)
 
 ##########################################
 # Plot the mesh

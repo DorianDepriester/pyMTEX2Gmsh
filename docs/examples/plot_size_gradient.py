@@ -15,24 +15,24 @@ OUT = "output"  # Folder for generated files
 os.makedirs(OUT, exist_ok=True)
 
 ##########################################
-# Load EBSD data and reconstruct grains
+# Load EBSD data and reconstruct grains:
 ebsd = mtex.mtexdata('twins')   # Example provided by MTEX
 grains = mtex.calcGrains(ebsd)
 
 
 ##########################################
-# Construct the meshable geometry
+# Construct the meshable geometry:
 G = GmshGeo(grains.smoothBoundary())
 print(G)
 
 ###########################################################
-# Mesh the geometry with brick elements and size gradient
+# Mesh the geometry with brick elements and size gradient:
 msh = os.path.join(OUT, "twins_gradient.msh")
 v = 0 # Set verbosity to 0 to skip messages
-G.mesh(msh, element_size = 0.2, gradient = 0.5, element_type= 'Brick', verbosity = 0)
+G.mesh(msh, element_size = 0.2, gradient = 0.5, element_type= 'Brick', verbosity = v)
 
 ##########################################
-# Plot the mesh
+# Plot the mesh:
 fig, ax = plt.subplots(figsize=(7, 7))
 plot_mesh(msh, ax=ax)
 plt.show()
