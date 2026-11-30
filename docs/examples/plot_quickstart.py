@@ -3,8 +3,8 @@
 Quickstart
 ==========
 
-Load the example EBSD dataset shipped with MTEX, reconstruct the grains and
-generate a conforming 2D triangular mesh with MTEX2Gmsh.
+Reconstruct the grains of a small synthetic EBSD map (built in-process with
+MTEX, no download) and generate a conforming 2D triangular mesh with MTEX2Gmsh.
 
 This example is executed at documentation build time (Sphinx-Gallery): the
 output and the figure below are really produced by this code.
@@ -21,9 +21,9 @@ OUT = "output"
 os.makedirs(OUT, exist_ok=True)
 
 # ---------------------------------------------------------------- MTEX part
-# Load the 'small' example dataset shipped with MTEX and reconstruct the grains
-ebsd = mtex.mtexdata("small")
-ebsd = ebsd[ebsd.isIndexed]  # remove unindexed points
+# Synthetic single-phase EBSD map (12x12 pixels); the CIF is shipped with mtex
+cs = mtex.loadCIF("Al-Aluminum.cif")
+ebsd = mtex.EBSDsquare(mtex.rotation.rand(12, 12), CSList=cs, dxy=(2.0, 2.0))
 grains = mtex.calcGrains(ebsd)
 print(f"{len(grains)} grains reconstructed")
 
@@ -34,7 +34,7 @@ print("ROI size and EBSD resolution:", G.size())
 
 # ------------------------------------------------------------------- meshing
 # 2D triangular mesh with a prescribed element size
-status = G.mesh(os.path.join(OUT, "quickstart_tri.msh"), element_type="Tri", element_size=100)
+status = G.mesh(os.path.join(OUT, "quickstart_tri.msh"), element_type="Tri", element_size=8.0)
 print("mesh status:", status, "->", os.path.join(OUT, "quickstart_tri.msh"))
 
 # --------------------------------------------------------------- visualization

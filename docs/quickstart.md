@@ -1,8 +1,9 @@
 # Quickstart
 
 This page walks through a complete run on the `small` EBSD dataset shipped with
-MTEX. The same code is executed at documentation build time in
-{doc}`/auto_gallery/plot_quickstart`.
+MTEX. The same pipeline is executed at documentation build time in
+{doc}`/auto_gallery/plot_quickstart` — on a small synthetic dataset built
+in-process, so that building the documentation requires no download.
 
 ## 1. Reconstruct the grains with MTEX
 

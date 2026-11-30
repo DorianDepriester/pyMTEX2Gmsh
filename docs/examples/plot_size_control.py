@@ -25,8 +25,9 @@ from mtex2gmsh import GmshGeo, LocalSize
 OUT = "output"
 os.makedirs(OUT, exist_ok=True)
 
-ebsd = mtex.mtexdata("small")
-grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
+cs = mtex.loadCIF("Al-Aluminum.cif")  # shipped with mtex, no download
+ebsd = mtex.EBSDsquare(mtex.rotation.rand(12, 12), CSList=cs, dxy=(2.0, 2.0))
+grains = mtex.calcGrains(ebsd)
 G = GmshGeo(grains)
 print(G)
 
@@ -44,17 +45,17 @@ def mesh_stats(path):
 
 
 # Uniform element size
-G.mesh(os.path.join(OUT, "uniform.msh"), element_type="Tri", element_size=100, verbosity=0)
+G.mesh(os.path.join(OUT, "uniform.msh"), element_type="Tri", element_size=8.0, verbosity=0)
 
 # Size gradient from the grain boundaries
-G.mesh(os.path.join(OUT, "gradient.msh"), element_type="Tri", element_size=150, gradient=0.5, verbosity=0)
+G.mesh(os.path.join(OUT, "gradient.msh"), element_type="Tri", element_size=8.0, gradient=0.5, verbosity=0)
 
-# Per-grain local size: size 30 at the boundary of grains 5 and 7, slope 0.5
-ls = LocalSize([5, 7], 30, 0.5)
-G.mesh(os.path.join(OUT, "local_size.msh"), element_type="Tri", element_size=100, local_size=ls, verbosity=0)
+# Per-grain local size: size 4 at the boundary of grains 5 and 7, slope 0.5
+ls = LocalSize([5, 7], 4.0, 0.5)
+G.mesh(os.path.join(OUT, "local_size.msh"), element_type="Tri", element_size=8.0, local_size=ls, verbosity=0)
 
 # Curvature-based sizing (5 nodes per 2*pi)
-G.mesh(os.path.join(OUT, "curvature.msh"), element_type="Tri", element_size=150, curvature=5, verbosity=0)
+G.mesh(os.path.join(OUT, "curvature.msh"), element_type="Tri", element_size=8.0, curvature=5, verbosity=0)
 
 print(f"\n{'mesh':<14} {'nodes':>8} {'elements':>10}")
 for name in ["uniform", "gradient", "local_size", "curvature"]:

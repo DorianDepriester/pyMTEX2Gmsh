@@ -17,8 +17,9 @@ from mtex2gmsh import GmshGeo
 OUT = "output"
 os.makedirs(OUT, exist_ok=True)
 
-ebsd = mtex.mtexdata("small")
-grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
+cs = mtex.loadCIF("Al-Aluminum.cif")  # shipped with mtex, no download
+ebsd = mtex.EBSDsquare(mtex.rotation.rand(12, 12), CSList=cs, dxy=(2.0, 2.0))
+grains = mtex.calcGrains(ebsd)
 G = GmshGeo(grains)
 print(G)
 
@@ -26,16 +27,16 @@ print(G)
 G.mesh(os.path.join(OUT, "wedge.msh"), verbosity=0)
 
 # Periodic mesh along X
-G.mesh(os.path.join(OUT, "periodic_x.msh"), element_type="Tri", element_size=200, periodic="x", verbosity=0)
+G.mesh(os.path.join(OUT, "periodic_x.msh"), element_type="Tri", element_size=8.0, periodic="x", verbosity=0)
 
 # Embed the ROI in a surrounding medium (tetrahedra there)
 roi = G.size().roi
 G.mesh(
     os.path.join(OUT, "medium.msh"),
     element_type="Tet",
-    element_size=200,
-    medium=(roi[0] * 1.4, roi[1] * 1.4, 200),
-    medium_element_size=400,
+    element_size=8.0,
+    medium=(roi[0] * 1.4, roi[1] * 1.4, 8.0),
+    medium_element_size=16.0,
     verbosity=0,
 )
 
