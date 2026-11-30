@@ -14,7 +14,7 @@ from __future__ import annotations
 import numpy as np
 
 from .graph import euler_path
-from .mtex_compat import vtx_on_bounds
+from .mtex_compat import compact_vertices, vtx_on_bounds
 from .singular_points import SingularPoints, find_singular_points
 
 
@@ -57,7 +57,8 @@ def compute_segments(grains):
     sp_all = sp.all()
 
     gB = grains.boundary
-    F_all = np.asarray(gB.F, dtype=np.int64) + 1
+    _, F0, _ = compact_vertices(grains)
+    F_all = F0 + 1  # 1-based
     grain_id_all = np.asarray(gB.grainId, dtype=np.int64)
     phase_id_all = np.asarray(gB.phaseId, dtype=np.int64)
 
@@ -99,7 +100,7 @@ def compute_segments(grains):
 
     # Indexing all segments
     segments: list[tuple[np.ndarray, np.ndarray]] = []
-    vtx_ids = vtx_on_bounds(gB) + 1
+    vtx_ids = vtx_on_bounds(F0, grain_id_all) + 1
 
     outer_loops: list[np.ndarray] = []
     inner_loops: list[list[np.ndarray]] = []

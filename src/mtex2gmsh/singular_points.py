@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .mtex_compat import grain_vertices, vtx_on_bounds
+from .mtex_compat import compact_vertices, vtx_on_bounds
 
 
 @dataclass
@@ -45,13 +45,12 @@ def find_singular_points(grains) -> SingularPoints:
     the ROI. Returned indices are 1-based.
     """
     gB = grains.boundary
-    F = np.asarray(gB.F, dtype=np.int64)
+    V, F, tp0 = compact_vertices(grains)
     grainId = np.asarray(gB.grainId, dtype=np.int64)
-    V = grain_vertices(grains)
     n_vtx = len(V)
 
     # Triple points (0-based vertexId in mtex -> 1-based here)
-    tp = np.asarray(grains.triplePoints.vertexId, dtype=np.int64) + 1
+    tp = tp0 + 1
 
     # Quadruple points: vertices of degree > 3 touching more than 2 grains,
     # i.e. sum((I_VF * I_FG) == 2, 2) > 2 with MTEX's incidence matrices
@@ -60,8 +59,7 @@ def find_singular_points(grains) -> SingularPoints:
     v_pair = np.concatenate([F[:, 0], F[:, 0], F[:, 1], F[:, 1]])
     g_pair = np.concatenate([grainId[:, 0], grainId[:, 1], grainId[:, 0], grainId[:, 1]])
     key = v_pair * (n_g + 1) + g_pair
-    _, counts = np.unique(key, return_counts=True)
-    u_key = np.unique(key)
+    u_key, counts = np.unique(key, return_counts=True)
     i_vg = np.zeros((n_vtx, n_g), dtype=bool)
     i_vg[u_key // (n_g + 1), u_key % (n_g + 1)] = counts == 2
     it_p = (i_vg.sum(axis=1) > 2) & (deg > 3)
@@ -84,7 +82,7 @@ def find_singular_points(grains) -> SingularPoints:
     corners = corners[corners != 0]
 
     # Double points on the border of the ROI
-    border = vtx_on_bounds(gB) + 1
+    border = vtx_on_bounds(F, grainId) + 1
     it_p_border = np.flatnonzero(deg > 2) + 1
     dpb = np.intersect1d(it_p_border, border)
     dpb = dpb[~np.isin(dpb, corners)]
