@@ -1,11 +1,14 @@
 """B-spline approximation of a set of knots.
 
-Port of the Matlab ``BSpline.m`` and ``bspline_auto.m`` (de Boor's algorithm).
+Thin wrapper around :class:`scipy.interpolate.BSpline` (de Boor's algorithm),
+adding a ``periodic`` option for periodic approximation, as in the Matlab
+``BSpline.m`` and ``bspline_auto.m`` of MTEX2Gmsh.
 """
 
 from __future__ import annotations
 
 import numpy as np
+from scipy.interpolate import BSpline
 
 
 def bspline(knots: np.ndarray, order: int = 3, nint: int = 10, periodic: bool = False) -> np.ndarray:
@@ -14,7 +17,8 @@ def bspline(knots: np.ndarray, order: int = 3, nint: int = 10, periodic: bool = 
     ``knots[i, j]`` is the ``j``-th coordinate of the ``i``-th knot.
     ``order`` is the spline order (polynomial degree ``order - 1``, default 3
     for quadratic B-splines), ``nint`` the number of points per interval.
-    With ``periodic=True``, periodic conditions are used at the end knots.
+    With ``periodic=True``, periodic conditions are used at the end knots
+    (approximation, not interpolation: the knots remain control points).
     """
     knots = np.asarray(knots, dtype=float)
     knots_in = knots
@@ -31,32 +35,18 @@ def bspline(knots: np.ndarray, order: int = 3, nint: int = 10, periodic: bool = 
     order = min(order, p)
     t = np.concatenate([np.zeros(order - 1), np.linspace(0, 1, p - order + 2), np.ones(order - 1)])
 
-    BS = np.zeros((n, q))
-    m_min, m_max = 1, n  # 1-based bounds of the periodic part, as in the Matlab code
-    for m in range(n - 1):
-        t0 = y[m]
-        k = int(np.searchsorted(t, t0, side="right") - 1)  # 0-based, last index with t[k] <= t0
-        if k >= p:
-            return BS[:m]
-        Xl = np.zeros((order, order, q))
-        Xl[:, 0, :] = knots[k - order + 1 : k + 1, :]
-        if k <= order:
-            m_min = max(m + 1, m_min)
-        if k >= p - order + 1:
-            m_max = min(m + 1, m_max)
-        for i in range(1, order):
-            for j in range(i, order):
-                num = t0 - t[k - order + j + 1]
-                if num == 0:
-                    wt = 0.0
-                else:
-                    s = t[k + j - i + 1] - t[k - order + j + 1]
-                    wt = num / s
-                Xl[j, i, :] = (1 - wt) * Xl[j - 1, i - 1, :] + wt * Xl[j, i - 1, :]
-        BS[m, :] = Xl[order - 1, order - 1, :]
+    BS = BSpline(t, knots, order - 1, extrapolate=False)(y)
+    BS[0, :] = knots[0, :]
     BS[-1, :] = knots[-1, :]
 
     if periodic:
+        # 1-based bounds of the periodic part, as in the Matlab code
+        k = np.searchsorted(t, y[:-1], side="right") - 1
+        m = np.arange(1, n)
+        low = k <= order
+        high = k >= p - order + 1
+        m_min = int(m[low].max()) if low.any() else 1
+        m_max = int(m[high].min()) if high.any() else n
         BS = BS[m_min - 1 : m_max - 1, :]
         if BS.shape[0] == 0:
             # Degenerate (too short) periodic input: fall back to the knots
