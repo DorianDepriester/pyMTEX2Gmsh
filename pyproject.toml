@@ -22,12 +22,12 @@ dependencies = [
     "numpy",
     "scipy",
     "mtex>=1.0",
-    "gmsh>=4.11",  # Gmsh Python SDK, used to run the meshing (core: .geo-only export is rarely useful alone)
+    "gmsh>=4.11",     # Gmsh Python SDK, used to run the meshing
+    "matplotlib",     # used by GmshGeo.plot() / plot_singular_points()
 ]
 
 [project.optional-dependencies]
-plot = ["matplotlib"]          # only for GmshGeo.plot() / plot_singular_points()
-test = ["pytest", "matplotlib"]
+test = ["pytest"]  # only to run the test suite
 
 [tool.setuptools.packages.find]
 where = ["src"]
