@@ -1,0 +1,4 @@
+# Requirements to build the documentation (ReadTheDocs, CI docs job, local).
+# Installs the package itself (editable) together with its [doc] extra:
+# sphinx, myst-parser, sphinx-gallery, sphinx-rtd-theme.
+-e .[doc]

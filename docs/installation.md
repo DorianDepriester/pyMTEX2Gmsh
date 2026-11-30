@@ -39,7 +39,7 @@ never opens a GUI window.
 ## Build the documentation locally
 
 ```bash
-pip install -e .[doc]
+pip install -r docs/requirements.txt   # same requirements as the ReadTheDocs build
 sphinx-build -b html docs docs/_build/html
 # then open docs/_build/html/index.html
 ```
