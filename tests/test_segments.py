@@ -1,7 +1,7 @@
 import numpy as np
 
 from mtex2gmsh import compute_segments, find_singular_points
-from mtex2gmsh.mtex_compat import vtx_on_bounds
+from mtex2gmsh.mtex_compat import compact_vertices, vtx_on_bounds
 
 
 def _seg_ends(segments, cid):
@@ -42,6 +42,10 @@ def test_compute_segments_deduplicates(grains_synth):
 
 def test_vtx_on_bounds(grains_synth):
     gB = grains_synth.boundary
-    vb = vtx_on_bounds(gB)
+    _, F, _ = compact_vertices(grains_synth)
+    vb = vtx_on_bounds(F, gB.grainId)
     outer = np.any(np.asarray(gB.grainId) == 0, axis=1)
-    assert set(vb.tolist()) == set(np.unique(np.asarray(gB.F)[outer]).tolist())
+    used = np.asarray(gB.V_used, dtype=np.int64)
+    remap = np.full(len(gB.V), -1, dtype=np.int64)
+    remap[used] = np.arange(len(used))
+    assert set(vb.tolist()) == set(remap[np.unique(np.asarray(gB.F)[outer])].tolist())

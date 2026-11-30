@@ -3,6 +3,12 @@
 These mirror the helper functions of the original Matlab toolbox
 (``grainVertices.m``, ``grainNumPixel.m`` and ``Vtx_onBounds.m``) and hide the
 small API differences of the ``mtex`` Python package.
+
+Note: in the Python port of MTEX, ``grainBoundary.V`` holds *all* the vertices
+of the underlying grid (used or not), whereas MTEX-Matlab's ``grainVertices``
+only exposes the vertices actually used by the boundary segments. We therefore
+compact the vertex list to ``V_used`` (and remap ``F`` and the triple-point
+vertex ids accordingly), so that ``GmshGeo.V`` matches the Matlab toolbox.
 """
 
 from __future__ import annotations
@@ -10,20 +16,40 @@ from __future__ import annotations
 import numpy as np
 
 
-def grain_vertices(grains) -> np.ndarray:
-    """Coordinates of all grain vertices, as an ``(n, 2)`` array.
+def compact_vertices(grains):
+    """Compact the vertex list to the vertices actually used by the boundary.
 
-    The returned array is indexed the same way as ``grains.boundary.F``,
-    ``grains.poly`` and ``grains.triplePoints`` (0-based, as in ``mtex``).
+    Returns ``(V, F, tp_vertex_id)`` with ``V`` of shape ``(n_used, 2)``,
+    ``F`` the (0-based) segment endpoints reindexed into ``V``, and
+    ``tp_vertex_id`` the 0-based indices of the triple points in ``V``.
     """
-    V = np.asarray(grains.V, dtype=float)
-    return V[:, :2]
+    gB = grains.boundary
+    V = np.asarray(gB.V, dtype=float)
+    used = np.asarray(gB.V_used, dtype=np.int64)
+    remap = np.full(len(V), -1, dtype=np.int64)
+    remap[used] = np.arange(len(used), dtype=np.int64)
+    Vc = V[used][:, :2]
+    Fc = remap[np.asarray(gB.F, dtype=np.int64)]
+    tp = remap[np.asarray(grains.triplePoints.vertexId, dtype=np.int64)]
+    return Vc, Fc, tp
+
+
+def grain_vertices(grains) -> np.ndarray:
+    """Coordinates of all *used* grain vertices, as an ``(n, 2)`` array.
+
+    The returned array is indexed the same way as the remapped ``F`` returned by
+    :func:`compact_vertices` (0-based, as in ``mtex``).
+    """
+    return compact_vertices(grains)[0]
 
 
 def set_grain_vertices(grains, V: np.ndarray):
-    """Update the x, y coordinates of the grain vertices from an ``(n, 2)`` array."""
+    """Update the x, y coordinates of the (used) grain vertices from an ``(n, 2)`` array."""
     V = np.asarray(V, dtype=float)
-    grains.boundary.V[:, :2] = V
+    gB = grains.boundary
+    full = np.asarray(gB.V, dtype=float).copy()
+    full[np.asarray(gB.V_used, dtype=np.int64), :2] = V
+    gB.V = full
     return grains
 
 
@@ -34,7 +60,7 @@ def grain_num_pixel(grains) -> np.ndarray:
     return np.asarray(grains.grainSize)
 
 
-def vtx_on_bounds(gB) -> np.ndarray:
-    """0-based indices of the vertices lying on the border of the map (ROI)."""
-    outer_boundary_id = np.any(np.asarray(gB.grainId) == 0, axis=1)
-    return np.unique(np.asarray(gB.F)[outer_boundary_id])
+def vtx_on_bounds(F, grainId) -> np.ndarray:
+    """0-based indices (into the compacted ``V``) of the vertices on the map border (ROI)."""
+    outer_boundary_id = np.any(np.asarray(grainId) == 0, axis=1)
+    return np.unique(np.asarray(F)[outer_boundary_id])

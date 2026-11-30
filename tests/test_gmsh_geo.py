@@ -28,6 +28,22 @@ def test_size(G):
     assert s.roi[0] > 0 and s.roi[1] > 0
 
 
+def test_vertices_compacted_to_used(G, grains_synth):
+    """G.V must hold only the vertices used by the boundary (as in MTEX-Matlab),
+    not the whole underlying grid of the Python mtex port."""
+    gB = grains_synth.boundary
+    V_all = np.asarray(gB.V, dtype=float)
+    used = np.asarray(gB.V_used, dtype=np.int64)
+    assert len(used) < len(V_all)
+    # G.V starts with the compacted (used) vertices; fix_rectangular_roi may append corner vertices
+    np.testing.assert_allclose(G.V[: len(used)], V_all[used])
+    np.testing.assert_allclose(G.V.min(axis=0), V_all[used].min(axis=0))
+    np.testing.assert_allclose(G.V.max(axis=0), V_all[used].max(axis=0))
+    # all segment indices must be valid in the compacted V
+    for s in G.segments:
+        assert np.asarray(s).max() <= len(G.V)
+
+
 def test_rectangular_roi(G):
     V = G.V
     assert np.isclose(V[:, 0].min(), G.V[:, 0].min())
