@@ -9,14 +9,11 @@ build:
   os: ubuntu-24.04
   tools:
     python: "3.13"
-  jobs:
-    pre_build:
-      # GL libraries needed by the Gmsh Python SDK on the headless builder
-      # (it dlopens libGL/libGLU even without a display). Build jobs already run
-      # as root on ReadTheDocs (no sudo). The base image ships the apt package
-      # lists, so try installing directly first (fast, no `apt-get update`);
-      # only refresh the lists as a fallback.
-      - apt-get install -y --no-install-recommends libgl1 libglu1-mesa || (apt-get update -qq && apt-get install -y --no-install-recommends libgl1 libglu1-mesa)
+  apt_packages:
+    # needed by the Gmsh Python SDK on a headless build machine
+    # (it dlopens libGL/libGLU even without a display)
+    - libgl1
+    - libglu1-mesa
 
 # Build documentation in the "docs/" directory with Sphinx
 sphinx:
