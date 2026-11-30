@@ -1,0 +1,22 @@
+# ReadTheDocs configuration: https://docs.readthedocs.io/en/stable/config-file/v2.html
+version: 2
+
+build:
+  os: ubuntu-22.04
+  tools:
+    python: "3.12"
+  apt_packages:
+    # needed by the Gmsh Python SDK on a headless build machine
+    - libgl1
+    - libglu1-mesa
+
+python:
+  install:
+    - method: pip
+      path: .
+      extra_requires:
+        - doc
+
+sphinx:
+  configuration: docs/conf.py
+  fail_on_warning: false

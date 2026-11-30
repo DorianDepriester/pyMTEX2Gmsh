@@ -1,4 +1,8 @@
-"""Example: generate a conforming mesh from EBSD data with MTEX2Gmsh.
+"""==================
+Complete example
+==================
+
+Generate a conforming mesh from EBSD data with MTEX2Gmsh.
 
 Port of the Matlab documentation examples (example.m, meshing.m,
 AdvancedMeshing.m). Run with:  python examples/example.py
