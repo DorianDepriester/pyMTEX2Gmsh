@@ -1,0 +1,26 @@
+# Read the Docs configuration file
+# See https://docs.readthedocs.io/en/stable/config-file/v2.html for details
+
+# Required
+version: 2
+
+# Set the OS, Python version, and other tools you might need
+build:
+  os: ubuntu-24.04
+  tools:
+    python: "3.13"
+  apt_packages:
+    # needed by the Gmsh Python SDK on a headless build machine
+    - libgl1
+    - libglu1-mesa
+
+# Build documentation in the "docs/" directory with Sphinx
+sphinx:
+  configuration: docs/conf.py
+  fail_on_warning: false
+
+# Declare the Python requirements required to build the documentation
+# (installs the package itself with the [doc] extra)
+python:
+  install:
+    - requirements: docs/requirements.txt

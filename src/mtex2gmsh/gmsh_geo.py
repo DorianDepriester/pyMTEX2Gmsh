@@ -206,25 +206,26 @@ class GmshGeo:
         format is inferred from the extension, e.g. ``.msh``, ``.inp``).
 
         Options (keyword arguments):
-            element_size: element size (default: the EBSD resolution).
-            thickness: extrusion thickness for 3D meshes (default: element size).
-            gradient: size gradient slope k, size = s + k*d from the boundaries.
-            element_type: 'Wedge' (default), 'Hex', 'Tet', 'Tri', 'Quad',
-                'HexOnly', 'QuadOnly' (aliases 'Tetrahedron', 'Hexahedron',
-                'Brick', 'Triangular', 'Quadrangular', ... accepted).
-            element_order: 1 (default) or 2 for quadratic elements.
-            curvature: np nodes per 2*pi for curvature-based sizing (0=off).
-            medium: (dx, dy[, dz]) embeds the ROI in a surrounding medium.
-            medium_element_size: element size at the corners of the medium.
-            grain_prefix: prefix for the physical group names ('Grain_' default;
-                empty string for plain numbering).
-            verbosity: Gmsh verbosity 0-10 (default 4).
-            partition: create p partitions for parallel computing (0=off).
-            periodic: 'x', 'y', 'both' or 'none' (default).
-            local_size: a :class:`LocalSize` for per-grain element sizes.
-            layers: number of element layers through the thickness (default 1).
-            grain_boundaries_only: mesh only the grain boundaries (surfacic).
-            externalize_gbs: path of an additional surfacic GB-only mesh file.
+
+        - ``element_size``: element size (default: the EBSD resolution).
+        - ``thickness``: extrusion thickness for 3D meshes (default: element size).
+        - ``gradient``: size gradient slope k, size = s + k*d from the boundaries.
+        - ``element_type``: 'Wedge' (default), 'Hex', 'Tet', 'Tri', 'Quad',
+          'HexOnly', 'QuadOnly' (aliases 'Tetrahedron', 'Hexahedron',
+          'Brick', 'Triangular', 'Quadrangular', ... accepted).
+        - ``element_order``: 1 (default) or 2 for quadratic elements.
+        - ``curvature``: np nodes per 2*pi for curvature-based sizing (0=off).
+        - ``medium``: (dx, dy[, dz]) embeds the ROI in a surrounding medium.
+        - ``medium_element_size``: element size at the corners of the medium.
+        - ``grain_prefix``: prefix for the physical group names (``'Grain_'`` default;
+          empty string for plain numbering).
+        - ``verbosity``: Gmsh verbosity 0-10 (default 4).
+        - ``partition``: create p partitions for parallel computing (0=off).
+        - ``periodic``: 'x', 'y', 'both' or 'none' (default).
+        - ``local_size``: a :class:`LocalSize` for per-grain element sizes.
+        - ``layers``: number of element layers through the thickness (default 1).
+        - ``grain_boundaries_only``: mesh only the grain boundaries (surfacic).
+        - ``externalize_gbs``: path of an additional surfacic GB-only mesh file.
 
         Returns 0 on success.
         """

@@ -28,6 +28,12 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]  # only to run the test suite
+doc = [  # to build the Sphinx documentation (docs/)
+    "sphinx>=7",
+    "myst-parser>=3",
+    "sphinx-gallery>=0.16",  # executes the examples at build time
+    "sphinx-rtd-theme>=2",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -9,3 +9,11 @@ output/
 *.msh
 *.geo
 !docs/**/*.geo
+
+# Sphinx build artifacts
+docs/_build/
+docs/auto_examples/
+docs/auto_gallery/
+docs/gen_modules/
+docs/sg_execution_times.rst
+docs/examples/output/
