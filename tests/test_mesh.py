@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pytest
 
-from mtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize, plot_mesh
 from conftest import requires_gmsh
 
 pytestmark = [requires_gmsh, pytest.mark.integration]
@@ -150,7 +150,7 @@ def test_plot_mesh_2d_png(tmp_path, G):
     out = tmp_path / "mesh_tri.msh"
     assert G.mesh(str(out), element_type="Tri", element_size=8.0) == 0
     png = tmp_path / "mesh_tri.png"
-    ax = G.plot_mesh(str(out), output_file=str(png))
+    ax = plot_mesh(str(out), output_file=str(png))
     assert ax is not None
     assert png.exists() and png.stat().st_size > 1000
     assert len(ax.collections) == len(G)  # one filled collection per grain
@@ -163,7 +163,7 @@ def test_plot_mesh_3d_skin_png(tmp_path, G):
     out = tmp_path / "mesh_wedge.msh"
     assert G.mesh(str(out), element_size=8.0) == 0  # 3D wedge: outer skin is drawn
     png = tmp_path / "mesh_wedge.png"
-    ax = G.plot_mesh(str(out), output_file=str(png))
+    ax = plot_mesh(str(out), output_file=str(png))
     assert png.exists() and png.stat().st_size > 1000
     assert len(ax.collections) > 0
 
@@ -178,7 +178,7 @@ def test_plot_mesh_quad_and_hex(tmp_path, G):
         out = tmp_path / f"mesh_{et.lower()}.msh"
         assert G.mesh(str(out), element_type=et, element_size=8.0) == 0
         png = tmp_path / f"mesh_{et.lower()}.png"
-        G.plot_mesh(str(out), output_file=str(png))
+        plot_mesh(str(out), output_file=str(png))
         assert png.exists() and png.stat().st_size > 1000
         _, groups = read_surface_mesh(str(out))
         corners = {len(p) for _, polys, _ in groups for p in polys}

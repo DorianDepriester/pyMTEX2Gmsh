@@ -23,7 +23,7 @@ G.copy()                 # independent copy
 
 G.plot()                       # draw the B-spline segments (matplotlib)
 G.plot_singular_points()       # draw triple junctions, ROI corners, ...
-G.plot_mesh('mesh.msh', output_file='mesh.png')   # draw a .msh mesh (per-grain colors), export PNG
+plot_mesh('mesh.msh', output_file='mesh.png')   # draw a .msh mesh (per-grain colors), export PNG
 ```
 
 `GmshGeo` supports single indexing to select grains: `G[5]` (6th grain, 0-based),

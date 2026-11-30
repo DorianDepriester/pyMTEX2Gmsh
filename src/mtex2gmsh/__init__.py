@@ -22,6 +22,7 @@ from .bspline import bspline, bspline_auto
 from .gmsh_geo import GeoSize, GmshGeo
 from .graph import euler_path
 from .local_size import LocalSize, LocalSizeEntry
+from .mesh_plot import plot_mesh
 from .model import Grain
 from .segments import compute_segments
 from .singular_points import SingularPoints, find_singular_points
@@ -43,6 +44,7 @@ __all__ = [
     "find_singular_points",
     "grain_num_pixel",
     "grain_vertices",
+    "plot_mesh",
     "vtx_on_bounds",
     "__version__",
 ]

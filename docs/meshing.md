@@ -57,7 +57,7 @@ These are exercised (in a lighter form, on the `small` dataset) in
 
 ## Visualizing the mesh
 
-`GmshGeo.plot_mesh(filepath, output_file=...)` reads a `.msh` file written by
+`mtex2gmsh.plot_mesh(filepath, output_file=...)` reads a `.msh` file written by
 `mesh()` and draws it with matplotlib: surface elements are filled and colored
 by physical group (i.e. by grain); 3D meshes are shown as their outer skin
 projected on the XY plane. Passing `output_file` exports the figure (PNG, SVG,
@@ -65,8 +65,8 @@ PDF — format inferred from the extension):
 
 ```python
 G.mesh('small_tri.msh', element_type='Tri', element_size=100)
-G.plot_mesh('small_tri.msh', output_file='small_tri.png')   # export a PNG
-G.plot_mesh('small_tri.msh')                                # interactive plot
+plot_mesh('small_tri.msh', output_file='small_tri.png')   # export a PNG
+plot_mesh('small_tri.msh')                                # interactive plot
 ```
 
 See the executed example {doc}`/auto_gallery/plot_mesh_visualization`.

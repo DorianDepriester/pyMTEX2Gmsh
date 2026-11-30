@@ -1,0 +1,56 @@
+"""Matplotlib visualization of a Gmsh mesh file (``.msh``) written by ``GmshGeo.mesh``."""
+
+from __future__ import annotations
+
+from .gmsh_runner import read_surface_mesh
+
+
+def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, legend=False, dpi=150):
+    """Plot the mesh stored in ``filepath`` (e.g. written by :meth:`mtex2gmsh.GmshGeo.mesh`).
+
+    Surface elements are filled and colored by physical group (i.e. by grain);
+    for 3D meshes the outer skin of the volumes is shown, projected on the XY
+    plane. 1D elements (if any) are drawn as lines. Quadratic elements are
+    rendered through their corner nodes.
+
+    Parameters:
+        filepath: path of the ``.msh`` file to read (with the Gmsh SDK).
+        ax: optional matplotlib axes to draw on (a new figure is created otherwise).
+        output_file: if given (e.g. ``'mesh.png'``), the figure is exported to
+            that file (format inferred from the extension: PNG, SVG, PDF, ...).
+        cmap: matplotlib colormap used to color the physical groups.
+        linewidth: width of the element edges.
+        legend: if True, add a legend with the physical group names.
+        dpi: resolution of the exported figure.
+
+    Returns the matplotlib axes.
+    """
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import PolyCollection
+
+    _, groups = read_surface_mesh(filepath)
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(7, 7))
+    else:
+        fig = ax.figure
+    cmap_obj = plt.get_cmap(cmap)
+    for i, (label, polygons, lines) in enumerate(groups):
+        if polygons:
+            ax.add_collection(
+                PolyCollection(
+                    polygons,
+                    facecolor=cmap_obj(i % cmap_obj.N),
+                    edgecolor="k",
+                    linewidth=linewidth,
+                    label=label,
+                )
+            )
+        for line in lines:
+            ax.plot(line[:, 0], line[:, 1], color="k", linewidth=0.8)
+    ax.autoscale_view()
+    ax.set_aspect("equal")
+    if legend:
+        ax.legend(fontsize="x-small")
+    if output_file:
+        fig.savefig(output_file, dpi=dpi, bbox_inches="tight")
+    return ax
