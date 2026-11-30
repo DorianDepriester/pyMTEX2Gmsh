@@ -4,7 +4,7 @@ import re
 import numpy as np
 import pytest
 
-from mtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize, SingularPoints, bspline_auto
 
 
 @pytest.fixture(scope="module")
@@ -154,6 +154,34 @@ def test_plot(tmp_path, G):
     fig = ax.figure
     fig.savefig(tmp_path / "geo.png")
     assert (tmp_path / "geo.png").exists()
+
+
+def test_plot_uses_bsplines():
+    """plot() must draw the B-spline curve of each segment (as written to the
+    .geo file), not the raw polyline through the knots."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    G = GmshGeo.__new__(GmshGeo)  # no mtex needed: only V, segments, singular_points
+    G.V = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.6, 1.3]])
+    G.segments = [[1, 2, 5, 3], [3, 4, 1], [2, 3]]
+    G.singular_points = SingularPoints()
+
+    ax = G.plot()
+    lines = ax.get_lines()
+    assert len(lines) == len(G.segments)
+    for line, seg in zip(lines, G.segments):
+        pts = G.V[np.asarray(seg, dtype=np.int64) - 1]
+        ref = bspline_auto(pts)
+        x, y = line.get_data()
+        np.testing.assert_allclose(np.column_stack([x, y]), ref)
+        assert len(x) >= len(seg)
+    # a segment with more than 2 knots is really sampled (not the raw polyline)
+    assert len(lines[0].get_xdata()) > len(G.segments[0])
+
+    ax2 = G.plot_singular_points(G.plot(nint=5))
+    assert len(ax2.get_lines()) == len(G.segments)
 
 
 def test_mesh_options_validation(G):

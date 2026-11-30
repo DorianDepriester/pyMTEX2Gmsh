@@ -23,6 +23,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from .bspline import bspline_auto
 from .geo_writer import MeshOptions, write_geo
 from .gmsh_runner import run_gmsh
 from .local_size import LocalSize
@@ -331,15 +332,21 @@ class GmshGeo:
 
     # ------------------------------------------------------------------ plotting
 
-    def plot(self, ax=None, **kwargs):
-        """Plot the geometry (segments) with matplotlib."""
+    def plot(self, ax=None, nint: int = 10, **kwargs):
+        """Plot the geometry with matplotlib.
+
+        Each segment is drawn as its B-spline curve (the same ``BSpline``
+        entities written to the ``.geo`` file), sampled with ``nint`` points
+        per knot interval; 2-point segments are straight lines.
+        """
         import matplotlib.pyplot as plt
 
         if ax is None:
             _, ax = plt.subplots()
         for seg in self.segments:
             pts = self.V[np.asarray(seg, dtype=np.int64) - 1]
-            ax.plot(pts[:, 0], pts[:, 1], color="k", linewidth=0.8, **kwargs)
+            curve = bspline_auto(pts, nint=nint)
+            ax.plot(curve[:, 0], curve[:, 1], color="k", linewidth=0.8, **kwargs)
         ax.set_aspect("equal")
         return ax
 

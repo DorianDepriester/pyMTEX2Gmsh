@@ -55,10 +55,15 @@ def bspline(knots: np.ndarray, order: int = 3, nint: int = 10, periodic: bool = 
     return BS
 
 
-def bspline_auto(V: np.ndarray) -> np.ndarray:
-    """Automatic choice of the B-spline order for a polyline ``V``."""
+def bspline_auto(V: np.ndarray, nint: int = 10) -> np.ndarray:
+    """Automatic choice of the B-spline order for a polyline ``V``.
+
+    Closed polylines (first knot == last knot) use a periodic B-spline,
+    open ones a clamped B-spline of order 4. ``nint`` is the number of
+    sampled points per knot interval.
+    """
     V = np.asarray(V, dtype=float)
     if np.array_equal(V[0], V[-1]):
         order = 3 if len(V) == 4 else 4
-        return bspline(V[:-1], order=order, periodic=True)
-    return bspline(V, order=4)
+        return bspline(V[:-1], order=order, nint=nint, periodic=True)
+    return bspline(V, order=4, nint=nint)
