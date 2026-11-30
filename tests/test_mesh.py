@@ -143,6 +143,31 @@ def test_mesh_abaqus_inp(tmp_path, G):
     assert out.exists() and out.stat().st_size > 0
 
 
+def test_plot_mesh_2d_png(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    out = tmp_path / "mesh_tri.msh"
+    assert G.mesh(str(out), element_type="Tri", element_size=8.0) == 0
+    png = tmp_path / "mesh_tri.png"
+    ax = G.plot_mesh(str(out), output_file=str(png))
+    assert ax is not None
+    assert png.exists() and png.stat().st_size > 1000
+    assert len(ax.collections) == len(G)  # one filled collection per grain
+
+
+def test_plot_mesh_3d_skin_png(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    out = tmp_path / "mesh_wedge.msh"
+    assert G.mesh(str(out), element_size=8.0) == 0  # 3D wedge: outer skin is drawn
+    png = tmp_path / "mesh_wedge.png"
+    ax = G.plot_mesh(str(out), output_file=str(png))
+    assert png.exists() and png.stat().st_size > 1000
+    assert len(ax.collections) > 0
+
+
 def test_mesh_small_dataset(tmp_path, grains_small):
     G = GmshGeo(grains_small)
     out = tmp_path / "small_tri.msh"

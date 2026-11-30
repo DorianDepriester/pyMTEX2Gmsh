@@ -29,6 +29,7 @@ print(G.size())        # number of grains and ROI size
 ```python
 G.mesh('small.msh')                                          # 3D wedge mesh (default)
 G.mesh('small_tri.msh', element_type='Tri', element_size=100)  # 2D triangular mesh
+G.plot_mesh('small_tri.msh', output_file='small_tri.png')  # visualize the mesh, export a PNG
 G.savegeo('geometry.geo')                  # dump only the Gmsh geometry
 G.export_grain_props('grains.csv')         # grain ids, phases, Euler orientations
 ```
