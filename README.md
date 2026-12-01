@@ -57,7 +57,7 @@ examples) lives in [`docs/`](docs/) and is built with Sphinx on
 
 If you use this toolbox, please cite the original paper (Depriester & Kubler,
 JOSS 2020, [doi:10.21105/joss.02094](https://doi.org/10.21105/joss.02094)) — see
-[CITATION.bib](CITATION.bib).
+[CITATION.cff](CITATION.cff), which GitHub picks up for its “Cite this repository” button.
 
 ## License
 
