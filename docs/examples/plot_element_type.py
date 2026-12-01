@@ -36,4 +36,4 @@ for i, element_type in enumerate(('wedge', 'hex', 'hexOnly')):
     plot_mesh(msh, ax=axs[i])
     axs[i].set_title(element_type)
 
-fig.show()
+plt.show()
