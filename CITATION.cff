@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the original paper (Depriester &
+  Kubler, JOSS 2020, doi:10.21105/joss.02094) and/or this repository as below.
+title: "pyMTEX2Gmsh (mtex2gmsh): Python port of MTEX2Gmsh for generating 2D/3D meshes from EBSD data"
+type: software
+authors:
+  - family-names: Depriester
+    given-names: Dorian
+version: 1.0.0
+date-released: "2026-12-01"
+repository-code: "https://github.com/DorianDepriester/pyMTEX2Gmsh"
+license: MIT
+keywords:
+  - EBSD
+  - MTEX
+  - Gmsh
+  - mesh
+  - polycrystal
+  - FEA
+preferred-citation:
+  type: article
+  title: "MTEX2Gmsh: a tool for generating 2D meshes from EBSD data"
+  authors:
+    - family-names: Depriester
+      given-names: Dorian
+    - family-names: Kubler
+      given-names: Régis
+  doi: "10.21105/joss.02094"
+  journal: "Journal of Open Source Software"
+  year: 2020
+  volume: "5"
+  issue: "52"
+  start: 2094

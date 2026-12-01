@@ -17,7 +17,9 @@ If you use this toolbox, please cite the original paper:
 }
 ```
 
-A ready-to-use `CITATION.bib` file is provided at the root of the repository.
+A ready-to-use `CITATION.cff` file is provided at the root of the repository;
+GitHub uses it for its “Cite this repository” button and can generate the BibTeX
+entry above from it.
 
 ## License
 

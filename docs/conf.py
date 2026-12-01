@@ -7,7 +7,7 @@ HERE = os.path.abspath(os.path.dirname(__file__))
 with open(os.path.join(HERE, "..", "pyproject.toml"), "rb") as f:
     _meta = tomllib.load(f)["project"]
 
-project = "MTEX2Gmsh (Python)"
+project = "MTEX2Gmsh for Python"
 author = "Dorian Depriester"
 copyright = "2025, Dorian Depriester"
 version = _meta["version"]
@@ -47,7 +47,7 @@ html_theme = "sphinx_rtd_theme"
 default_dark_mode = True
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
-html_logo = None
+html_logo = "logos/Logo-titanium-large.png"
 
 sphinx_gallery_conf = {
     # ../examples holds the complete example script (copied, not executed:

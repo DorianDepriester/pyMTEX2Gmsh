@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mtex2gmsh"
-version = "0.1.0"
+version = "1.0.0"
 description = "Generate conforming 2D/3D meshes from EBSD data processed with the Python port of MTEX (mtex) and Gmsh"
 readme = "README.md"
 requires-python = ">=3.12"  # mtex (Python port of MTEX) 1.0 requires Python >= 3.12
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Dorian Depriester" }]
 keywords = ["EBSD", "MTEX", "gmsh", "mesh", "polycrystal", "FEA"]
 classifiers = [
@@ -25,6 +26,13 @@ dependencies = [
     "gmsh>=4.11",     # Gmsh Python SDK, used to run the meshing
     "matplotlib",     # used by GmshGeo.plot() / plot_singular_points()
 ]
+
+[project.urls]
+Homepage = "https://github.com/DorianDepriester/pyMTEX2Gmsh"
+Documentation = "https://pymtex2gmsh.readthedocs.io/"
+Repository = "https://github.com/DorianDepriester/pyMTEX2Gmsh"
+Issues = "https://github.com/DorianDepriester/pyMTEX2Gmsh/issues"
+Changelog = "https://github.com/DorianDepriester/pyMTEX2Gmsh/releases"
 
 [project.optional-dependencies]
 test = ["pytest"]  # only to run the test suite
