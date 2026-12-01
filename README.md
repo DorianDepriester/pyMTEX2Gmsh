@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
 [![Documentation Status](https://readthedocs.org/projects/pymtex2gmsh/badge/?version=latest)](https://pymtex2gmsh.readthedocs.io/)
+[![JOSS](https://joss.theoj.org/papers/10.21105/joss.02094/status.svg)](https://doi.org/10.21105/joss.02094)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720819.svg)](https://doi.org/10.5281/zenodo.24720819)
 
 Generate a conforming mesh from EBSD data processed with Python and MTEX.
 
@@ -55,9 +57,13 @@ examples) lives in [`docs/`](docs/) and is built with Sphinx on
 
 ## Citation
 
-If you use this toolbox, please cite the original paper (Depriester & Kubler,
-JOSS 2020, [doi:10.21105/joss.02094](https://doi.org/10.21105/joss.02094)) — see
-[CITATION.cff](CITATION.cff), which GitHub picks up for its “Cite this repository” button.
+If you use **pyMTEX2Gmsh**, please cite **both** references:
+
+1. the original paper (Depriester & Kubler, JOSS 2020, [doi:10.21105/joss.02094](https://doi.org/10.21105/joss.02094));
+2. this Python port (Depriester, Zenodo 2026, [doi:10.5281/zenodo.24720819](https://doi.org/10.5281/zenodo.24720819)).
+
+See [CITATION.cff](CITATION.cff), which GitHub picks up for its “Cite this repository” button, and the
+[citation page](https://pymtex2gmsh.readthedocs.io/en/latest/citation.html) for ready-to-use BibTeX entries.
 
 ## License
 

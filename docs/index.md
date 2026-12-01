@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
 [![Documentation Status](https://readthedocs.org/projects/pymtex2gmsh/badge/?version=latest)](https://pymtex2gmsh.readthedocs.io/)
+[![JOSS](https://joss.theoj.org/papers/10.21105/joss.02094/status.svg)](https://doi.org/10.21105/joss.02094)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720819.svg)](https://doi.org/10.5281/zenodo.24720819)
 
 Generate a conforming mesh from EBSD data processed with Python and MTEX.
 

@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: >-
-  If you use this software, please cite the original paper (Depriester &
-  Kubler, JOSS 2020, doi:10.21105/joss.02094) and/or this repository as below.
+  If you use this software, please cite both the original paper (Depriester &
+  Kubler, JOSS 2020, doi:10.21105/joss.02094) and this Python port
+  (doi:10.5281/zenodo.24720819) as below.
 title: "pyMTEX2Gmsh (mtex2gmsh): Python port of MTEX2Gmsh for generating 2D/3D meshes from EBSD data"
 type: software
 authors:
@@ -9,6 +10,7 @@ authors:
     given-names: Dorian
 version: 1.0.0
 date-released: "2026-12-01"
+doi: "10.5281/zenodo.24720819"
 repository-code: "https://github.com/DorianDepriester/pyMTEX2Gmsh"
 license: MIT
 keywords:
