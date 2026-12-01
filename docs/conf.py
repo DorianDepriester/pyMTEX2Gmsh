@@ -7,7 +7,7 @@ HERE = os.path.abspath(os.path.dirname(__file__))
 with open(os.path.join(HERE, "..", "pyproject.toml"), "rb") as f:
     _meta = tomllib.load(f)["project"]
 
-project = "MTEX2Gmsh (Python)"
+project = "MTEX2Gmsh for Python"
 author = "Dorian Depriester"
 copyright = "2025, Dorian Depriester"
 version = _meta["version"]
