@@ -5,7 +5,7 @@ from __future__ import annotations
 from .gmsh_runner import read_surface_mesh
 
 
-def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, legend=False, dpi=150, top_view=True):
+def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, legend=False, dpi=150, top_view=True, show_axes=False):
     """Plot the mesh stored in ``filepath`` (e.g. written by :meth:`mtex2gmsh.GmshGeo.mesh`).
 
     Surface elements are filled and colored by physical group (i.e. by grain);
@@ -50,6 +50,8 @@ def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, 
         for line in lines:
             ax.plot(line[:, 0], line[:, 1], color="k", linewidth=0.8)
     ax.autoscale(tight=True)
+    if not show_axes:
+        ax.set_axis_off()
     ax.set_aspect("equal")
     if legend:
         ax.legend(fontsize="x-small")

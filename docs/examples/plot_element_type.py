@@ -35,6 +35,5 @@ for i, element_type in enumerate(('wedge', 'hex', 'hexOnly')):
     G.mesh(msh, element_size=200, element_type = element_type, verbosity = v)
     plot_mesh(msh, ax=axs[i])
     axs[i].set_title(element_type)
-    axs[i].set_axis_off()
 
 fig.show()
