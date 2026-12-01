@@ -4,7 +4,9 @@ Python port of the Matlab toolbox MTEX2Gmsh (Depriester & Kubler, JOSS 2020,
 https://doi.org/10.21105/joss.02094), based on the ``mtex`` Python package and
 the Gmsh Python SDK.
 
-Example::
+Examples
+--------
+.. code-block:: python
 
     import mtex
     from mtex2gmsh import GmshGeo, LocalSize

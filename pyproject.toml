@@ -33,6 +33,7 @@ doc = [  # to build the Sphinx documentation (docs/)
     "myst-parser>=3",
     "sphinx-gallery>=0.16",  # executes the examples at build time
     "sphinx-rtd-theme>=2",
+    "sphinx-rtd-dark-mode",  # dark theme (default) on Read the Docs
 ]
 
 [tool.setuptools.packages.find]

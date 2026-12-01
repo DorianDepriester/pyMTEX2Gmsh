@@ -13,6 +13,18 @@ import numpy as np
 
 @dataclass
 class LocalSizeEntry:
+    """One local size entry: a grain id, a size at its boundaries and a slope.
+
+    Attributes
+    ----------
+    grain_id : int
+        Label of the grain.
+    size_at_boundaries : float
+        Element size at the boundaries of the grain.
+    slope : float
+        Size gradient slope (default 0).
+    """
+
     grain_id: int
     size_at_boundaries: float
     slope: float = 0.0
@@ -21,10 +33,30 @@ class LocalSizeEntry:
 class LocalSize:
     """Local element sizes and size gradients in specific grains.
 
-    ``LocalSize([5, 7], 30)`` sets the element size to 30 in grains labelled 5
-    and 7. ``LocalSize([5, 7], [20, 30])`` uses a different size per grain.
-    ``LocalSize(5, 0.1, 0.5)`` additionally prescribes a size gradient with
-    slope 0.5, starting from 0.1 at the grain boundary.
+    Parameters
+    ----------
+    grain_ids : int or array-like of int
+        Labels of the grains concerned, e.g. ``5`` or ``[5, 7]``.
+    sizes : float or array-like of float
+        Element size at the grain boundaries: either a single value
+        (``LocalSize([5, 7], 30)``) or one value per grain
+        (``LocalSize([5, 7], [20, 30])``).
+    slope : float or array-like of float, optional
+        Size gradient slope, starting from ``sizes`` at the grain boundary,
+        e.g. ``LocalSize(5, 0.1, 0.5)``; default 0 (no gradient).
+
+    Attributes
+    ----------
+    entries : list of LocalSizeEntry
+        The entries, one per grain id.
+
+    Examples
+    --------
+    .. code-block:: python
+
+        LocalSize([5, 7], 30)        # element size 30 in grains 5 and 7
+        LocalSize([5, 7], [20, 30])  # a different size per grain
+        LocalSize(5, 0.1, 0.5)       # gradient with slope 0.5, from 0.1
     """
 
     def __init__(self, grain_ids, sizes, slope=0.0):

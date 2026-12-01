@@ -20,8 +20,19 @@ def regularize(G, epsilon: float | None = None):
     The endpoints of each removed segment are merged into a single vertex
     located at the barycenter of its knots; all the remaining segments, the
     grain loops, the interfaces and the singular points are updated
-    accordingly. ``epsilon`` defaults to the spatial resolution of ``G``.
-    Modifies ``G`` in place and returns it.
+    accordingly. Modifies ``G`` in place and returns it.
+
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry (modified in place).
+    epsilon : float, optional
+        Threshold length; defaults to the spatial resolution of ``G``.
+
+    Returns
+    -------
+    GmshGeo
+        ``G``, modified in place.
     """
     if epsilon is None:
         epsilon = G.resolution

@@ -19,9 +19,19 @@ import numpy as np
 def compact_vertices(grains):
     """Compact the vertex list to the vertices actually used by the boundary.
 
-    Returns ``(V, F, tp_vertex_id)`` with ``V`` of shape ``(n_used, 2)``,
-    ``F`` the (0-based) segment endpoints reindexed into ``V``, and
-    ``tp_vertex_id`` the 0-based indices of the triple points in ``V``.
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains.
+
+    Returns
+    -------
+    V : ndarray, shape (n_used, 2)
+        Coordinates of the used vertices.
+    F : ndarray, shape (n, 2)
+        0-based segment endpoints, reindexed into ``V``.
+    tp_vertex_id : ndarray
+        0-based indices of the triple points in ``V``.
     """
     gB = grains.boundary
     V = np.asarray(gB.V, dtype=float)
@@ -35,16 +45,37 @@ def compact_vertices(grains):
 
 
 def grain_vertices(grains) -> np.ndarray:
-    """Coordinates of all *used* grain vertices, as an ``(n, 2)`` array.
+    """Coordinates of all *used* grain vertices.
 
-    The returned array is indexed the same way as the remapped ``F`` returned by
-    :func:`compact_vertices` (0-based, as in ``mtex``).
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains.
+
+    Returns
+    -------
+    ndarray, shape (n, 2)
+        The returned array is indexed the same way as the remapped ``F``
+        returned by :func:`compact_vertices` (0-based, as in ``mtex``).
     """
     return compact_vertices(grains)[0]
 
 
 def set_grain_vertices(grains, V: np.ndarray):
-    """Update the x, y coordinates of the (used) grain vertices from an ``(n, 2)`` array."""
+    """Update the x, y coordinates of the (used) grain vertices.
+
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains (modified in place).
+    V : ndarray, shape (n, 2)
+        New coordinates of the used vertices.
+
+    Returns
+    -------
+    mtex.grain2d
+        The ``grains`` object.
+    """
     V = np.asarray(V, dtype=float)
     gB = grains.boundary
     full = np.asarray(gB.V, dtype=float).copy()
@@ -54,13 +85,37 @@ def set_grain_vertices(grains, V: np.ndarray):
 
 
 def grain_num_pixel(grains) -> np.ndarray:
-    """Number of pixels (measurements) in each grain."""
+    """Number of pixels (measurements) in each grain.
+
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains.
+
+    Returns
+    -------
+    ndarray
+        Number of pixels per grain.
+    """
     if hasattr(grains, "numPixel"):
         return np.asarray(grains.numPixel)
     return np.asarray(grains.grainSize)
 
 
 def vtx_on_bounds(F, grainId) -> np.ndarray:
-    """0-based indices (into the compacted ``V``) of the vertices on the map border (ROI)."""
+    """Indices of the vertices on the map border (ROI).
+
+    Parameters
+    ----------
+    F : ndarray, shape (n, 2)
+        0-based segment endpoints.
+    grainId : ndarray, shape (n, 2)
+        Grain ids on both sides of each segment (0 = outside the ROI).
+
+    Returns
+    -------
+    ndarray
+        0-based indices (into the compacted ``V``) of the border vertices.
+    """
     outer_boundary_id = np.any(np.asarray(grainId) == 0, axis=1)
     return np.unique(np.asarray(F)[outer_boundary_id])

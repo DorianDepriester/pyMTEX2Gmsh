@@ -21,8 +21,21 @@ from .singular_points import SingularPoints, find_singular_points
 def _add_sequence(segments: list, seq: np.ndarray, phase_id: np.ndarray) -> int:
     """Add ``seq`` to the segment list if not already present (up to reversal).
 
-    Returns the signed index of the segment in the list (negative if the
-    stored sequence is the reverse of ``seq``).
+    Parameters
+    ----------
+    segments : list
+        The segment list of ``(vertex_indices, phase_id_pair)`` tuples,
+        updated in place.
+    seq : ndarray
+        Vertex-index sequence to add (1-based).
+    phase_id : ndarray
+        Pair of phase ids on both sides of the segment.
+
+    Returns
+    -------
+    int
+        The signed index of the segment in the list (negative if the stored
+        sequence is the reverse of ``seq``).
     """
     if len(seq) == 0:
         return 0
@@ -47,11 +60,25 @@ def _add_sequence(segments: list, seq: np.ndarray, phase_id: np.ndarray) -> int:
 def compute_segments(grains):
     """Compute the singular-point-to-singular-point segments defining each grain.
 
-    Returns ``(segments, outer_loops, inner_loops, singular_points, phase_ids)``
-    where ``segments`` is a list of ``(vertex_indices, phase_id_pair)`` with
-    1-based vertex indices, ``outer_loops[i]`` / ``inner_loops[i]`` are lists of
-    signed segment indices for grain ``i``, and ``singular_points`` is a
-    :class:`SingularPoints`.
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains.
+
+    Returns
+    -------
+    segments : list of ndarray
+        Vertex-index sequences (1-based) of the segments.
+    outer_loops : list of ndarray
+        ``outer_loops[i]``: signed segment indices of the outer loop of
+        grain ``i``.
+    inner_loops : list of list of ndarray
+        ``inner_loops[i]``: signed segment indices of the inner loops of
+        grain ``i``.
+    singular_points : SingularPoints
+        The detected singular points.
+    phase_ids : list of ndarray
+        Pair of phase ids on both sides of each segment.
     """
     sp: SingularPoints = find_singular_points(grains)
     sp_all = sp.all()

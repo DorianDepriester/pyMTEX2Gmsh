@@ -14,11 +14,24 @@ from scipy.interpolate import BSpline
 def bspline(knots: np.ndarray, order: int = 3, nint: int = 10, periodic: bool = False) -> np.ndarray:
     """B-spline approximation from a set of coordinates.
 
-    ``knots[i, j]`` is the ``j``-th coordinate of the ``i``-th knot.
-    ``order`` is the spline order (polynomial degree ``order - 1``, default 3
-    for quadratic B-splines), ``nint`` the number of points per interval.
-    With ``periodic=True``, periodic conditions are used at the end knots
-    (approximation, not interpolation: the knots remain control points).
+    Parameters
+    ----------
+    knots : ndarray, shape (p, q)
+        Coordinates of the knots: ``knots[i, j]`` is the ``j``-th coordinate
+        of the ``i``-th knot.
+    order : int, optional
+        Spline order (polynomial degree ``order - 1``, default 3 for
+        quadratic B-splines).
+    nint : int, optional
+        Number of sampled points per interval (default 10).
+    periodic : bool, optional
+        If True, periodic conditions are used at the end knots
+        (approximation, not interpolation: the knots remain control points).
+
+    Returns
+    -------
+    ndarray
+        The sampled B-spline curve, of shape ``(n, q)``.
     """
     knots = np.asarray(knots, dtype=float)
     knots_in = knots
@@ -58,9 +71,20 @@ def bspline(knots: np.ndarray, order: int = 3, nint: int = 10, periodic: bool = 
 def bspline_auto(V: np.ndarray, nint: int = 10) -> np.ndarray:
     """Automatic choice of the B-spline order for a polyline ``V``.
 
-    Closed polylines (first knot == last knot) use a periodic B-spline,
-    open ones a clamped B-spline of order 4. ``nint`` is the number of
-    sampled points per knot interval.
+    Closed polylines (first knot == last knot) use a periodic B-spline, open
+    ones a clamped B-spline of order 4.
+
+    Parameters
+    ----------
+    V : ndarray, shape (p, q)
+        Coordinates of the polyline vertices.
+    nint : int, optional
+        Number of sampled points per knot interval (default 10).
+
+    Returns
+    -------
+    ndarray
+        The sampled B-spline curve.
     """
     V = np.asarray(V, dtype=float)
     if np.array_equal(V[0], V[-1]):

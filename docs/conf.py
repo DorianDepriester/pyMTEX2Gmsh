@@ -20,6 +20,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.intersphinx",
     "sphinx_gallery.gen_gallery",
+    "sphinx_rtd_dark_mode",
 ]
 
 templates_path = ["_templates"]
@@ -44,6 +45,10 @@ intersphinx_mapping = {
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 html_logo = None
+
+# Dark mode by default on the rendered documentation; readers can toggle
+# back to light mode (the choice is then stored in their browser).
+default_dark_mode = True
 
 sphinx_gallery_conf = {
     # ../examples holds the complete example script (copied, not executed:

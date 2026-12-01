@@ -8,24 +8,39 @@ from .gmsh_runner import read_surface_mesh
 def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, legend=False, dpi=150, top_view=True, show_axes=False):
     """Plot the mesh stored in ``filepath`` (e.g. written by :meth:`mtex2gmsh.GmshGeo.mesh`).
 
-    Surface elements are filled and colored by physical group (i.e. by grain);
-    3D meshes are shown projected on the XY plane. 1D elements (if any) are
-    drawn as lines. Quadratic elements are rendered through their corner nodes.
+    Surface elements are filled and colored by physical group (i.e. by
+    grain); 3D meshes are shown projected on the XY plane. 1D elements (if
+    any) are drawn as lines. Quadratic elements are rendered through their
+    corner nodes.
 
-    Parameters:
-        filepath: path of the ``.msh`` file to read (with the Gmsh SDK).
-        ax: optional matplotlib axes to draw on (a new figure is created otherwise).
-        output_file: if given (e.g. ``'mesh.png'``), the figure is exported to
-            that file (format inferred from the extension: PNG, SVG, PDF, ...).
-        cmap: matplotlib colormap used to color the physical groups.
-        linewidth: width of the element edges.
-        legend: if True, add a legend with the physical group names.
-        dpi: resolution of the exported figure.
-        top_view: for 3D meshes, show only the top faces of the outer skin (all
-            nodes at max z), so the back faces (z=0) of e.g. the medium are not
-            drawn over the ROI; ``False`` shows the whole skin.
+    Parameters
+    ----------
+    filepath : str
+        Path of the ``.msh`` file to read (with the Gmsh SDK).
+    ax : matplotlib.axes.Axes, optional
+        Axes to draw on (a new figure is created otherwise).
+    output_file : str, optional
+        If given (e.g. ``'mesh.png'``), the figure is exported to that file
+        (format inferred from the extension: PNG, SVG, PDF, ...).
+    cmap : str, optional
+        Matplotlib colormap used to color the physical groups.
+    linewidth : float, optional
+        Width of the element edges.
+    legend : bool, optional
+        If True, add a legend with the physical group names.
+    dpi : int, optional
+        Resolution of the exported figure.
+    top_view : bool, optional
+        For 3D meshes, show only the top faces of the outer skin (all nodes
+        at max z), so the back faces (z=0) of e.g. the medium are not drawn
+        over the ROI; ``False`` shows the whole skin (default True).
+    show_axes : bool, optional
+        If False (default), hide the axes.
 
-    Returns the matplotlib axes.
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
     """
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
