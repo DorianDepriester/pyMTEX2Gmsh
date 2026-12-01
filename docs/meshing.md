@@ -71,8 +71,10 @@ plot_mesh('small_tri.msh', output_file='small_tri.png')   # export a PNG
 plot_mesh('small_tri.msh')                                # interactive plot
 ```
 
-See the executed examples {doc}`/auto_gallery/plot_3d_and_medium` (2D, 3D and
-medium meshes drawn with `plot_mesh`).
+See the executed examples {doc}`/auto_gallery/plot_quickstart` (2D),
+{doc}`/auto_gallery/plot_element_type` (3D) and
+{doc}`/auto_gallery/plot_titanium_medium` (mesh with a surrounding medium),
+all drawn with `plot_mesh`.
 
 ## Physical groups
 
