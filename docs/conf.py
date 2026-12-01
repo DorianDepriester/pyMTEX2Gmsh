@@ -46,7 +46,7 @@ html_theme = "sphinx_rtd_theme"
 # dark theme by default (the visitor can still toggle to light in the footer)
 default_dark_mode = True
 html_static_path = ["_static"]
-html_logo = None
+html_logo = "logos/Logo-titanium.png"
 
 sphinx_gallery_conf = {
     # ../examples holds the complete example script (copied, not executed:
