@@ -33,5 +33,5 @@ G.mesh(msh_file, element_size = 40, medium = [2000, 2000, 200], medium_element_s
 ##########################################
 # Plot the mesh
 fig, ax = plt.subplots(figsize=(7, 7))
-plot_mesh(msh_file, ax=ax)
+plot_mesh(msh_file, ax=ax, show_axes=True)
 plt.show()
