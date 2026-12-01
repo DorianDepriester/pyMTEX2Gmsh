@@ -27,12 +27,12 @@ print(G)
 
 ###########################################################
 # Mesh the geometry with brick elements and size gradient:
-msh = os.path.join(OUT, "twins_gradient.msh")
+msh_file = os.path.join(OUT, "twins_gradient.msh")
 v = 0 # Set verbosity to 0 to skip messages
-G.mesh(msh, element_size = 0.2, gradient = 0.5, element_type= 'Brick', verbosity = v)
+G.mesh(msh_file, element_size = 0.2, gradient = 0.5, element_type='Brick', verbosity = v)
 
 ##########################################
 # Plot the mesh:
 fig, ax = plt.subplots(figsize=(7, 7))
-plot_mesh(msh, ax=ax)
+plot_mesh(msh_file, ax=ax)
 plt.show()

@@ -26,12 +26,12 @@ print(G)
 
 ###########################################################
 # Add the surrounding medium and mesh the geometry:
-msh = os.path.join(OUT, "titanium_medium.msh")
+msh_file = os.path.join(OUT, "titanium_medium.msh")
 v = 0 # Set verbosity to 0 to skip messages
-G.mesh(msh, element_size = 40, medium = [2000, 2000, 200], medium_element_size = 180, verbosity = v)
+G.mesh(msh_file, element_size = 40, medium = [2000, 2000, 200], medium_element_size = 180, verbosity = v)
 
 ##########################################
 # Plot the mesh
 fig, ax = plt.subplots(figsize=(7, 7))
-plot_mesh(msh, ax=ax)
+plot_mesh(msh_file, ax=ax)
 plt.show()

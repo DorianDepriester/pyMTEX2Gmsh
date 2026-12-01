@@ -31,9 +31,9 @@ v = 0 # Set verbosity to 0 to skip messages
 for i, element_type in enumerate(('wedge', 'hex', 'hexOnly')):
     print("meshing with " + element_type)
     file_name = "small_" + element_type + '.msh'
-    msh = os.path.join(OUT, file_name)
-    G.mesh(msh, element_size=200, element_type = element_type, verbosity = v)
-    plot_mesh(msh, ax=axs[i])
+    msh_file = os.path.join(OUT, file_name)
+    G.mesh(msh_file, element_size=200, element_type = element_type, verbosity = v)
+    plot_mesh(msh_file, ax=axs[i])
     axs[i].set_title(element_type)
 
 fig.show()
