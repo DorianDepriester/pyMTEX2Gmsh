@@ -46,6 +46,7 @@ html_theme = "sphinx_rtd_theme"
 # dark theme by default (the visitor can still toggle to light in the footer)
 default_dark_mode = True
 html_static_path = ["_static"]
+html_css_files = ["custom.css"]
 html_logo = None
 
 sphinx_gallery_conf = {
