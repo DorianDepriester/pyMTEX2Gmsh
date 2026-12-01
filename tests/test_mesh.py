@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pytest
 
-from mtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize, plot_mesh
 from conftest import requires_gmsh
 
 pytestmark = [requires_gmsh, pytest.mark.integration]
@@ -141,6 +141,69 @@ def test_mesh_abaqus_inp(tmp_path, G):
     out = tmp_path / "mesh.inp"
     assert G.mesh(str(out), element_type="Tri", element_size=8.0) == 0
     assert out.exists() and out.stat().st_size > 0
+
+
+def test_plot_mesh_2d_png(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    out = tmp_path / "mesh_tri.msh"
+    assert G.mesh(str(out), element_type="Tri", element_size=8.0) == 0
+    png = tmp_path / "mesh_tri.png"
+    ax = plot_mesh(str(out), output_file=str(png))
+    assert ax is not None
+    assert png.exists() and png.stat().st_size > 1000
+    assert len(ax.collections) == len(G)  # one filled collection per grain
+
+
+def test_plot_mesh_3d_skin_png(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    out = tmp_path / "mesh_wedge.msh"
+    assert G.mesh(str(out), element_size=8.0) == 0  # 3D wedge: outer skin is drawn
+    png = tmp_path / "mesh_wedge.png"
+    ax = plot_mesh(str(out), output_file=str(png))
+    assert png.exists() and png.stat().st_size > 1000
+    assert len(ax.collections) > 0
+
+
+def test_plot_mesh_quad_and_hex(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from mtex2gmsh.gmsh_runner import read_surface_mesh
+
+    for et in ("Quad", "Hex"):
+        out = tmp_path / f"mesh_{et.lower()}.msh"
+        assert G.mesh(str(out), element_type=et, element_size=8.0) == 0
+        png = tmp_path / f"mesh_{et.lower()}.png"
+        plot_mesh(str(out), output_file=str(png))
+        assert png.exists() and png.stat().st_size > 1000
+        _, groups = read_surface_mesh(str(out))
+        corners = {len(p) for _, polys, _ in groups for p in polys}
+        assert 4 in corners  # quadrilateral elements/faces are rendered
+
+
+def test_plot_mesh_3d_medium_top_view(tmp_path, G):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from mtex2gmsh.gmsh_runner import read_surface_mesh
+
+    s = G.size().roi
+    out = tmp_path / "mesh_med.msh"
+    medium = (s[0] * 1.5, s[1] * 1.5, 8.0)
+    assert G.mesh(str(out), element_type="Tet", element_size=8.0, medium=medium, medium_element_size=16.0) == 0
+    _, g_top = read_surface_mesh(str(out), top_view=True)
+    _, g_all = read_surface_mesh(str(out), top_view=False)
+    n_top = sum(len(p) for _, p, _ in g_top)
+    n_all = sum(len(p) for _, p, _ in g_all)
+    # top view keeps only the upper faces: strictly fewer polygons than the whole skin
+    assert 0 < n_top < n_all
+    png = tmp_path / "med.png"
+    plot_mesh(str(out), output_file=str(png))  # top_view=True by default
+    assert png.exists() and png.stat().st_size > 1000
 
 
 def test_mesh_small_dataset(tmp_path, grains_small):

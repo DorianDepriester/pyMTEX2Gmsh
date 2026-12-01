@@ -25,6 +25,8 @@ Main classes and functions of the `mtex2gmsh` package.
 ## Functions
 
 ```{eval-rst}
+.. autofunction:: mtex2gmsh.plot_mesh
+
 .. autofunction:: mtex2gmsh.compute_segments
 
 .. autofunction:: mtex2gmsh.euler_path

@@ -11,6 +11,7 @@ build:
     python: "3.13"
   apt_packages:
     # needed by the Gmsh Python SDK on a headless build machine
+    # (it dlopens libGL/libGLU even without a display)
     - libgl1
     - libglu1-mesa
 

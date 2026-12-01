@@ -1,8 +1,9 @@
 # Quickstart
 
 This page walks through a complete run on the `small` EBSD dataset shipped with
-MTEX. The same code is executed at documentation build time in
-{doc}`/auto_gallery/plot_quickstart`.
+MTEX. The same pipeline is executed at documentation build time in
+{doc}`/auto_gallery/plot_quickstart` — on a small synthetic dataset built
+in-process, so that building the documentation requires no download.
 
 ## 1. Reconstruct the grains with MTEX
 
@@ -18,7 +19,7 @@ print(f"{len(grains)} grains reconstructed")
 ## 2. Build the Gmsh-readable geometry
 
 ```python
-from mtex2gmsh import GmshGeo
+from mtex2gmsh import GmshGeo, plot_mesh
 
 G = GmshGeo(grains)
 print(G.size())        # number of grains and ROI size
@@ -29,6 +30,7 @@ print(G.size())        # number of grains and ROI size
 ```python
 G.mesh('small.msh')                                          # 3D wedge mesh (default)
 G.mesh('small_tri.msh', element_type='Tri', element_size=100)  # 2D triangular mesh
+plot_mesh('small_tri.msh', output_file='small_tri.png')  # visualize the mesh, export a PNG
 G.savegeo('geometry.geo')                  # dump only the Gmsh geometry
 G.export_grain_props('grains.csv')         # grain ids, phases, Euler orientations
 ```

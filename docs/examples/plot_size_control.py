@@ -1,62 +1,42 @@
 """
 ======================
-Controlling mesh size
+Per-grain size control
 ======================
-
-Three ways to locally refine the mesh:
-
-* `gradient`: element size = ``element_size + gradient * d``, with ``d`` the
-  distance to the nearest grain boundary (fine at the boundaries, coarse in
-  the grain interior),
-* `local_size`: a {class}`~mtex2gmsh.LocalSize` object giving a per-grain size
-  and slope,
-* `curvature`: size driven by the local curvature of the boundaries.
-
-The meshes are generated and their node/element counts compared.
+This example shows how to control per-grain element size for meshing
 """
-
 import os
-
-import gmsh
 import mtex
-
-from mtex2gmsh import GmshGeo, LocalSize
+from mtex2gmsh import GmshGeo, LocalSize, plot_mesh
+from matplotlib import pyplot as plt
 
 OUT = "output"
 os.makedirs(OUT, exist_ok=True)
+mesh_file = os.path.join(OUT, "local_size.msh")
 
+########################################
+# Load EBSD data and reconstruct grains
 ebsd = mtex.mtexdata("small")
-grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
+grains = mtex.calcGrains(ebsd)
 G = GmshGeo(grains)
-print(G)
 
+########################################
+# Consider a special grain of interest
+grain_id = 8
+grain_of_interest = grains[grains.id == grain_id]
 
-def mesh_stats(path):
-    """Return (number of nodes, number of elements) of a .msh file."""
-    gmsh.initialize()
-    gmsh.option.setNumber("General.Verbosity", 1)
-    gmsh.open(path)
-    n_nodes = len(gmsh.model.mesh.getNodes()[0])
-    _, _, elem_tags = gmsh.model.mesh.getElements()
-    n_elems = sum(len(t) for t in elem_tags)
-    gmsh.finalize()
-    return n_nodes, n_elems
+##########################################################
+# Let say that one wants to refine the mesh in this grain:
+global_size = 100
+local_size = LocalSize(grain_id, 10, 0.2)  # size 10 at GBs with 0.2 slope
+v = 0   # Set verbosity to 0 to skip messages
+G.mesh(mesh_file, element_size=global_size, local_size=local_size, verbosity=v)
 
+########################################
+# Plot the grains (grain of interest highlighted) next to the mesh:
+fig, axs = plt.subplots(1,2, tight_layout=True)
+mtex.plottingConvention.default('y↑→x')
+mtex.plot(grains, parent=axs[0])
+mtex.plot(grain_of_interest.boundary, lineWidth=2, parent=axs[0])
+plot_mesh(mesh_file, ax=axs[1])
 
-# Uniform element size
-G.mesh(os.path.join(OUT, "uniform.msh"), element_type="Tri", element_size=100, verbosity=0)
-
-# Size gradient from the grain boundaries
-G.mesh(os.path.join(OUT, "gradient.msh"), element_type="Tri", element_size=150, gradient=0.5, verbosity=0)
-
-# Per-grain local size: size 30 at the boundary of grains 5 and 7, slope 0.5
-ls = LocalSize([5, 7], 30, 0.5)
-G.mesh(os.path.join(OUT, "local_size.msh"), element_type="Tri", element_size=100, local_size=ls, verbosity=0)
-
-# Curvature-based sizing (5 nodes per 2*pi)
-G.mesh(os.path.join(OUT, "curvature.msh"), element_type="Tri", element_size=150, curvature=5, verbosity=0)
-
-print(f"\n{'mesh':<14} {'nodes':>8} {'elements':>10}")
-for name in ["uniform", "gradient", "local_size", "curvature"]:
-    n_nodes, n_elems = mesh_stats(os.path.join(OUT, name + ".msh"))
-    print(f"{name:<14} {n_nodes:>8} {n_elems:>10}")
+plt.show()
