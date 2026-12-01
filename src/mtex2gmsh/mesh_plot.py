@@ -49,7 +49,7 @@ def plot_mesh(filepath, ax=None, output_file=None, cmap="tab20", linewidth=0.3, 
             )
         for line in lines:
             ax.plot(line[:, 0], line[:, 1], color="k", linewidth=0.8)
-    ax.autoscale_view()
+    ax.autoscale(tight=True)
     ax.set_aspect("equal")
     if legend:
         ax.legend(fontsize="x-small")
