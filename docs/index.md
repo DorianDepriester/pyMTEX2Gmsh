@@ -1,4 +1,4 @@
-# MTEX2Gmsh (Python)
+# MTEX2Gmsh for Python
 
 [![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
 [![Documentation Status](https://readthedocs.org/projects/pymtex2gmsh/badge/?version=latest)](https://pymtex2gmsh.readthedocs.io/)
