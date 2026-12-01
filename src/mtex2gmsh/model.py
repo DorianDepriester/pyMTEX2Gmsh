@@ -11,10 +11,20 @@ import numpy as np
 class Grain:
     """Gmsh-readable description of one grain.
 
-    ``outer_loop`` and ``inner_loops`` hold signed segment indices (a negative
-    id means the segment is traversed against its stored knot sequence);
-    ``phi1``, ``Phi``, ``phi2`` are the Bunge Euler angles (radians) of the mean
-    orientation of the grain.
+    Attributes
+    ----------
+    id : int
+        Grain id.
+    phase : str
+        Phase (mineral) name of the grain.
+    outer_loop : (k,) ndarray
+        Signed segment indices of the outer loop (a negative id means the
+        segment is traversed against its stored knot sequence).
+    inner_loops : list of (k,) ndarray
+        Signed segment indices of the inner loops (holes), by default empty.
+    phi1, Phi, phi2 : float
+        Bunge Euler angles (radians) of the mean orientation of the grain,
+        by default 0.
     """
 
     id: int

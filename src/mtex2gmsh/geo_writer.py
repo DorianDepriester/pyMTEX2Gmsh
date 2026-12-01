@@ -29,6 +29,25 @@ _ELEMENT_TYPE_ALIASES = {
 
 
 def normalize_element_type(element_type: str) -> str:
+    """Normalize an element type name to one of :data:`VALID_ELEMENT_TYPES`.
+
+    Parameters
+    ----------
+    element_type : str
+        Element type, e.g. ``'Wedge'``, ``'Tet'``, ... Aliases such as
+        'Tetrahedron', 'Hexahedron', 'Brick', 'Triangular', 'Quadrangular'
+        (and their ``...Only`` variants) are accepted, case-insensitively.
+
+    Returns
+    -------
+    str
+        The canonical element type name.
+
+    Raises
+    ------
+    ValueError
+        If ``element_type`` is not recognized.
+    """
     et = str(element_type)
     low = et.lower()
     if low in _ELEMENT_TYPE_ALIASES:
@@ -43,7 +62,52 @@ def normalize_element_type(element_type: str) -> str:
 
 @dataclass
 class MeshOptions:
-    """Meshing options, mirroring the name-value arguments of the Matlab ``mesh``."""
+    """Meshing options, mirroring the name-value arguments of the Matlab ``mesh``.
+
+    Attributes
+    ----------
+    element_size : float
+        Element size; 0 (default) means the EBSD resolution of the geometry.
+    thickness : float
+        Extrusion thickness for 3D meshes; 0 (default) means the element
+        size.
+    gradient : float
+        Size gradient slope ``k``: element size ``s + k*d`` at distance
+        ``d`` from the boundaries; 0 (default) disables it.
+    element_type : str
+        'Wedge' (default), 'Hex', 'Tet', 'Tri', 'Quad', 'HexOnly' or
+        'QuadOnly' (aliases accepted, see :func:`normalize_element_type`).
+    element_order : int
+        1 (default) or 2 for quadratic elements.
+    curvature : int
+        Number of nodes per 2*pi for curvature-based sizing; 0 (default)
+        disables it.
+    medium : tuple of float
+        ``(dx, dy[, dz])`` dimensions of a surrounding medium embedding the
+        ROI; ``(0, 0, 0)`` (default) disables it.
+    medium_element_size : float
+        Element size at the corners of the medium; 0 (default) lets it be
+        computed from the distance to the ROI.
+    grain_prefix : str
+        Prefix of the physical group names (``'Grain_'`` by default); an
+        empty string gives plain numbering.
+    verbosity : int
+        Gmsh verbosity, 0-10 (default 4).
+    partition : int
+        Number of partitions for parallel computing; 0 (default) disables
+        partitioning.
+    periodic : str
+        'x', 'y', 'both' or 'none' (default).
+    local_size : LocalSize or None
+        Per-grain element sizes, by default None.
+    layers : int
+        Number of element layers through the thickness, by default 1.
+    grain_boundaries_only : bool
+        If True, mesh only the grain boundaries (surfacic), by default False.
+    externalize_gbs : str
+        Path of an additional surfacic GB-only mesh file to write as well;
+        empty (default) disables it.
+    """
 
     element_size: float = 0.0
     thickness: float = 0.0
@@ -64,6 +128,24 @@ class MeshOptions:
 
     @classmethod
     def from_kwargs(cls, kwargs: dict) -> "MeshOptions":
+        """Build a :class:`MeshOptions` from a dict of keyword arguments.
+
+        Parameters
+        ----------
+        kwargs : dict
+            Option names and values, as accepted by
+            :meth:`mtex2gmsh.GmshGeo.mesh`.
+
+        Returns
+        -------
+        MeshOptions
+            The populated options.
+
+        Raises
+        ------
+        TypeError
+            If ``kwargs`` contains unknown option names.
+        """
         known = {f for f in cls.__dataclass_fields__}
         unknown = set(kwargs) - known
         if unknown:
@@ -76,7 +158,20 @@ def _fmt(x) -> str:
 
 
 def write_geo(G, path: str, o: MeshOptions, a_seg: np.ndarray | None = None) -> None:
-    """Write the Gmsh ``.geo`` file describing the geometry of ``G``."""
+    """Write the Gmsh ``.geo`` file describing the geometry of ``G``.
+
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry to dump.
+    path : str
+        Path of the ``.geo`` file to write.
+    o : MeshOptions
+        The meshing options.
+    a_seg : (n, 2) array_like, optional
+        Pairs of symmetric segment ids (periodicity conditions), by default
+        None.
+    """
     elem_type = normalize_element_type(o.element_type)
     mesh3d = elem_type in ("Hex", "Wedge", "Tet", "HexOnly")
 

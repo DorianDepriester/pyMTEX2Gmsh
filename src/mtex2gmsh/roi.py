@@ -13,10 +13,15 @@ import numpy as np
 def fix_rectangular_roi(G) -> None:
     """Move some vertices so that the border of the ROI becomes rectangular.
 
-    First computes the smallest rectangular box bounding all the geometry, then
-    moves the outer vertices to the closest edge of the box. Also moves (or
-    creates) 4 vertices so that the ROI has sharp corners. Modifies ``G`` in
-    place.
+    First computes the smallest rectangular box bounding all the geometry,
+    then moves the outer vertices to the closest edge of the box. Also moves
+    (or creates) 4 vertices so that the ROI has sharp corners. Modifies ``G``
+    in place.
+
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry (modified in place).
     """
     V = G.V
     tol = G.resolution / 10
@@ -97,10 +102,15 @@ def fix_rectangular_roi(G) -> None:
 def _remove_degenerate_segments(G) -> None:
     """Drop the segments whose two endpoints were snapped to the same point.
 
-    Snapping the border vertices onto the edges of the bounding box can make a
-    border segment collapse onto a single vertex; such zero-length segments are
-    removed from the segment list, the grain loops and the interfaces (recent
-    Gmsh versions reject ``Line`` entities with identical end points).
+    Snapping the border vertices onto the edges of the bounding box can make
+    a border segment collapse onto a single vertex; such zero-length segments
+    are removed from the segment list, the grain loops and the interfaces
+    (recent Gmsh versions reject ``Line`` entities with identical end points).
+
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry (modified in place).
     """
     degen = np.array(
         [i + 1 for i, s in enumerate(G.segments) if len(s) == 2 and s[0] == s[1]], dtype=np.int64
@@ -134,10 +144,25 @@ def _remove_degenerate_segments(G) -> None:
 def add_symmetry(G, direction: str):
     """Add symmetry conditions on the geometry for periodic meshing.
 
-    ``direction`` is ``'x'``, ``'y'`` or ``'both'``. Returns ``(G_sym, A_seg)``
-    where ``G_sym`` is a new :class:`GmshGeo` with dummy singular points inserted
-    on opposite sides of the ROI, and ``A_seg`` the ``(n, 2)`` array of segment
-    id pairs that are symmetric to each other.
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry.
+    direction : str
+        Symmetry direction: ``'x'``, ``'y'`` or ``'both'``.
+
+    Returns
+    -------
+    G_sym : GmshGeo
+        A new :class:`GmshGeo` with dummy singular points inserted on
+        opposite sides of the ROI.
+    A_seg : (n, 2) ndarray
+        The segment id pairs that are symmetric to each other.
+
+    Raises
+    ------
+    ValueError
+        If ``direction`` is not 'x', 'y' or 'both'.
     """
     direction = str(direction).lower()
     xsym = direction in ("x", "both")
