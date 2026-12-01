@@ -21,8 +21,22 @@ from .singular_points import SingularPoints, find_singular_points
 def _add_sequence(segments: list, seq: np.ndarray, phase_id: np.ndarray) -> int:
     """Add ``seq`` to the segment list if not already present (up to reversal).
 
-    Returns the signed index of the segment in the list (negative if the
-    stored sequence is the reverse of ``seq``).
+    Parameters
+    ----------
+    segments : list of ((k,) ndarray, (2,) ndarray)
+        The segment list built so far (vertex-index sequence + phase id
+        pair), modified in place.
+    seq : (k,) array_like
+        1-based vertex-index sequence to add.
+    phase_id : (2,) array_like
+        Phase ids on both sides of the segment (0 on the outside of the
+        ROI).
+
+    Returns
+    -------
+    int
+        The signed 1-based index of the segment in the list (negative if the
+        stored sequence is the reverse of ``seq``); 0 if ``seq`` is empty.
     """
     if len(seq) == 0:
         return 0
@@ -47,11 +61,23 @@ def _add_sequence(segments: list, seq: np.ndarray, phase_id: np.ndarray) -> int:
 def compute_segments(grains):
     """Compute the singular-point-to-singular-point segments defining each grain.
 
-    Returns ``(segments, outer_loops, inner_loops, singular_points, phase_ids)``
-    where ``segments`` is a list of ``(vertex_indices, phase_id_pair)`` with
-    1-based vertex indices, ``outer_loops[i]`` / ``inner_loops[i]`` are lists of
-    signed segment indices for grain ``i``, and ``singular_points`` is a
-    :class:`SingularPoints`.
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains.
+
+    Returns
+    -------
+    segments : list of ((k,) ndarray, (2,) ndarray)
+        Vertex-index sequences (1-based) with their phase id pairs.
+    outer_loops : list of (m,) ndarray
+        Signed segment indices of the outer loop of each grain.
+    inner_loops : list of list of (m,) ndarray
+        Signed segment indices of the inner loops of each grain.
+    singular_points : SingularPoints
+        The singular points of the geometry.
+    phase_ids : list of (2,) ndarray
+        Phase id pair of each segment.
     """
     sp: SingularPoints = find_singular_points(grains)
     sp_all = sp.all()

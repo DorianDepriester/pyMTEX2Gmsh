@@ -1,9 +1,12 @@
 # Meshing options
 
-`GmshGeo.mesh(filepath, **options)` writes the geometry to a temporary `.geo`
-file, executes it with the Gmsh SDK and saves the mesh at `filepath` (format
-inferred from the extension: `.msh`, `.inp` for Abaqus, ...). If `filepath` ends
-with `.geo`, only the geometry file is written (`savegeo` does exactly that).
+`GmshGeo.mesh(filepath, *, element_size=0.0, ...)` writes the geometry to a
+temporary `.geo` file, executes it with the Gmsh SDK and saves the mesh at
+`filepath` (format inferred from the extension: `.msh`, `.inp` for Abaqus,
+...). All the meshing options below are keyword-only arguments of
+{meth}`mtex2gmsh.GmshGeo.mesh`, documented in its docstring. If `filepath`
+ends with `.geo`, only the geometry file is written (`savegeo` does exactly
+that).
 
 | Option | Default | Description |
 | --- | --- | --- |

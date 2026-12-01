@@ -16,10 +16,11 @@ release = _meta["version"]
 extensions = [
     "myst_parser",
     "sphinx.ext.autodoc",
-    "sphinx.ext.napoleon",
+    "sphinx.ext.napoleon",  # parses the NumPy-style docstrings
     "sphinx.ext.viewcode",
     "sphinx.ext.intersphinx",
     "sphinx_gallery.gen_gallery",
+    "sphinx_rtd_dark_mode",  # toggleable dark theme on the RTD theme
 ]
 
 templates_path = ["_templates"]
@@ -42,6 +43,8 @@ intersphinx_mapping = {
 }
 
 html_theme = "sphinx_rtd_theme"
+# dark theme by default (the visitor can still toggle to light in the footer)
+default_dark_mode = True
 html_static_path = ["_static"]
 html_logo = None
 

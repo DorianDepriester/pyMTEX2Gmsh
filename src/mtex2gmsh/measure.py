@@ -10,8 +10,18 @@ from .bspline import bspline_auto
 def segment_lengths(G) -> np.ndarray:
     """Curvilinear length of each segment.
 
-    Segments are first approximated with B-splines, then the curvilinear length
-    of each curve is computed.
+    Segments are first approximated with B-splines, then the curvilinear
+    length of each curve is computed.
+
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry whose segments are measured.
+
+    Returns
+    -------
+    (n_segments,) ndarray
+        Curvilinear length of each segment.
     """
     lengths = np.zeros(len(G.segments))
     for i, seg in enumerate(G.segments):

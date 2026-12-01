@@ -4,18 +4,17 @@ Python port of the Matlab toolbox MTEX2Gmsh (Depriester & Kubler, JOSS 2020,
 https://doi.org/10.21105/joss.02094), based on the ``mtex`` Python package and
 the Gmsh Python SDK.
 
-Example::
-
-    import mtex
-    from mtex2gmsh import GmshGeo, LocalSize
-
-    ebsd = mtex.mtexdata('small')
-    grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
-    G = GmshGeo(grains)
-    G.mesh('small.msh')                      # 3D wedge mesh, size = EBSD resolution
-    G.mesh('small_tri.msh', element_type='Tri')   # 2D triangular mesh
-    G.savegeo('geometry.geo')                # dump the Gmsh geometry
-    G.export_grain_props('grains.csv')       # grain ids, phases, orientations
+Examples
+--------
+>>> import mtex
+>>> from mtex2gmsh import GmshGeo, LocalSize
+>>> ebsd = mtex.mtexdata('small')
+>>> grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
+>>> G = GmshGeo(grains)
+>>> G.mesh('small.msh')                      # 3D wedge mesh, size = EBSD resolution
+>>> G.mesh('small_tri.msh', element_type='Tri')   # 2D triangular mesh
+>>> G.savegeo('geometry.geo')                # dump the Gmsh geometry
+>>> G.export_grain_props('grains.csv')       # grain ids, phases, orientations
 """
 
 from .bspline import bspline, bspline_auto

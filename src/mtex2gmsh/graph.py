@@ -15,8 +15,16 @@ import numpy as np
 def _euler_cycles(F: np.ndarray) -> list[np.ndarray]:
     """Decompose the undirected graph given by the edge list ``F`` into Eulerian cycles.
 
-    ``F`` is an ``(n, 2)`` array of 0-based vertex indices. Returns a list of
-    closed paths (first vertex == last vertex), each edge used exactly once.
+    Parameters
+    ----------
+    F : (n, 2) array_like
+        Edge list of 0-based vertex indices.
+
+    Returns
+    -------
+    list of (m,) ndarray
+        Closed paths (first vertex == last vertex), each edge used exactly
+        once.
     """
     F = np.asarray(F, dtype=np.int64).reshape(-1, 2)
     adj: dict[int, list[tuple[int, int]]] = defaultdict(list)
@@ -52,13 +60,20 @@ def _euler_cycles(F: np.ndarray) -> list[np.ndarray]:
 def euler_path(F: np.ndarray) -> list[np.ndarray]:
     """Compute the Euler paths of a graph.
 
-    ``F`` is an ``(n, 2)`` array defining the connectivity between nodes
-    (0-based indices). Returns a list of closed loops (last node == first
-    node), the largest one first (considered as the outer loop).
-
     Ambiguous paths (self-touching boundaries) are split so that the shortest
-    loops are returned, whereas a plain Eulerian circuit would give the longest
-    one.
+    loops are returned, whereas a plain Eulerian circuit would give the
+    longest one.
+
+    Parameters
+    ----------
+    F : (n, 2) array_like
+        Connectivity between nodes (0-based indices).
+
+    Returns
+    -------
+    list of (m,) ndarray
+        Closed loops (last node == first node), the largest one first
+        (considered as the outer loop).
     """
     F = np.asarray(F, dtype=np.int64).reshape(-1, 2)
     paths = _euler_cycles(F)

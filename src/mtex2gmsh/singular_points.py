@@ -17,7 +17,21 @@ from .mtex_compat import compact_vertices, vtx_on_bounds
 
 @dataclass
 class SingularPoints:
-    """Indices (1-based) of the singular points of a geometry."""
+    """Indices (1-based) of the singular points of a geometry.
+
+    Attributes
+    ----------
+    triple_points : (k,) ndarray
+        Vertex ids of the triple junctions.
+    quadruple_points : (k,) ndarray
+        Vertex ids of the quadruple (or higher order) junctions.
+    corners : (k,) ndarray
+        Vertex ids of the ROI corners.
+    double_points_on_border : (k,) ndarray
+        Vertex ids of the double points on the ROI border.
+    symmetric : (k,) ndarray
+        Vertex ids of the symmetry-added dummy points.
+    """
 
     triple_points: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int64))
     quadruple_points: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int64))
@@ -26,6 +40,13 @@ class SingularPoints:
     symmetric: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int64))
 
     def as_list(self) -> list[np.ndarray]:
+        """The singular point arrays as a list (without the symmetric points).
+
+        Returns
+        -------
+        list of (k,) ndarray
+            ``[triple_points, quadruple_points, corners, double_points_on_border]``.
+        """
         return [
             self.triple_points,
             self.quadruple_points,
@@ -34,6 +55,14 @@ class SingularPoints:
         ]
 
     def all(self) -> np.ndarray:
+        """All the singular point ids, merged and sorted.
+
+        Returns
+        -------
+        (k,) ndarray
+            Unique sorted vertex ids of all the singular points (including
+            the symmetric ones).
+        """
         return np.unique(np.concatenate([a for a in self.as_list() + [self.symmetric] if len(a)]))
 
 
@@ -41,8 +70,19 @@ def find_singular_points(grains) -> SingularPoints:
     """List the singular points of ``grains`` (an ``mtex.grain2d`` object).
 
     The singular points can be triple junctions, quadruple junctions (or of
-    even higher order), corners of the ROI, or double points at the borders of
-    the ROI. Returned indices are 1-based.
+    even higher order), corners of the ROI, or double points at the borders
+    of the ROI.
+
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains.
+
+    Returns
+    -------
+    SingularPoints
+        The singular points; all indices are 1-based (they index rows of
+        ``GmshGeo.V`` starting at 1).
     """
     gB = grains.boundary
     V, F, tp0 = compact_vertices(grains)

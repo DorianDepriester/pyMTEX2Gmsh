@@ -14,11 +14,19 @@ from .graph import euler_path
 def unique_loops(grains) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """Remove duplicated line loops.
 
-    ``grains`` is the grain table of a :class:`~mtex2gmsh.GmshGeo` (a sequence
-    of objects with ``outer_loop`` and ``inner_loops`` attributes of signed
-    segment ids). Returns ``(line_loops, plane_surfaces)`` where
-    ``plane_surfaces[i]`` gives, for grain ``i``, the indices (1-based) of its
-    outer loop then its inner loops in ``line_loops``.
+    Parameters
+    ----------
+    grains : sequence
+        The grain table of a :class:`~mtex2gmsh.GmshGeo` (objects with
+        ``outer_loop`` and ``inner_loops`` attributes of signed segment ids).
+
+    Returns
+    -------
+    line_loops : list of (k,) ndarray
+        The unique line loops (signed segment ids).
+    plane_surfaces : list of (m,) ndarray
+        For grain ``i``, the indices (1-based) of its outer loop then its
+        inner loops in ``line_loops``.
     """
     n_grains = len(grains)
     plane_surface: list[np.ndarray] = []
@@ -52,7 +60,18 @@ def _find_loop(line_loops: list[np.ndarray], loop: np.ndarray):
 
 
 def border_loop(G) -> np.ndarray:
-    """Signed segment ids of the outer boundary of the ROI, as a closed loop."""
+    """Signed segment ids of the outer boundary of the ROI, as a closed loop.
+
+    Parameters
+    ----------
+    G : GmshGeo
+        The geometry.
+
+    Returns
+    -------
+    (n,) ndarray
+        Signed segment ids of the ROI border.
+    """
     border = np.asarray(G.interfaces["ROI Border"], dtype=np.int64).ravel()
     flat = np.concatenate([np.asarray(G.segments[i - 1], dtype=np.int64).ravel() for i in border])
     F = np.column_stack([flat[0::2], flat[1::2]])
@@ -73,7 +92,18 @@ def write_sequence(lines: list[str], title: str, idx, seq) -> None:
     """Append a Gmsh sequence definition, e.g. ``Line(3)={1:5,7};``.
 
     Consecutive (increasing or decreasing) ids are compressed into ranges.
-    ``idx`` may be ``None`` (anonymous entity), an int, or a string.
+
+    Parameters
+    ----------
+    lines : list of str
+        The output lines to append to.
+    title : str
+        Entity type, e.g. ``'Line'``, ``'Line Loop'``, ``'Plane Surface'``.
+    idx : int, str or None
+        Entity index; ``None`` (or ``''``) for an anonymous entity, a string
+        for a named one (e.g. a physical group name).
+    seq : array_like
+        The (signed) entity ids.
     """
     seq = np.asarray(seq, dtype=np.int64).ravel()
     if len(seq) == 0:
@@ -114,7 +144,18 @@ def write_sequence(lines: list[str], title: str, idx, seq) -> None:
 
 
 def print_min(names) -> str:
-    """Gmsh expression taking the minimum of the given field names, e.g. ``Min(a,b)``."""
+    """Gmsh expression taking the minimum of the given field names, e.g. ``Min(a,b)``.
+
+    Parameters
+    ----------
+    names : str or sequence of str
+        Field names (a single string is returned unchanged).
+
+    Returns
+    -------
+    str
+        The nested ``Min(...)`` Gmsh expression.
+    """
     if isinstance(names, str):
         return names
     names = list(names)

@@ -7,7 +7,6 @@ Main classes and functions of the `mtex2gmsh` package.
    :members:
 
 .. autoclass:: mtex2gmsh.GeoSize
-   :members:
 
 .. autoclass:: mtex2gmsh.LocalSize
    :members:

@@ -1,17 +1,18 @@
 """The :class:`GmshGeo` class: a Gmsh-readable description of grains.
 
 Port of the Matlab ``@gmshGeo`` class. Construct it from an ``mtex.grain2d``
-object (e.g. ``grains = mtex.calcGrains(ebsd)``)::
+object (e.g. ``grains = mtex.calcGrains(ebsd)``).
 
-    import mtex
-    from mtex2gmsh import GmshGeo
-
-    ebsd = mtex.mtexdata('small')
-    grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
-    G = GmshGeo(grains)
-    G.mesh('small.msh')
-    G.savegeo('geometry.geo')
-    G.export_grain_props('grains.csv')
+Examples
+--------
+>>> import mtex
+>>> from mtex2gmsh import GmshGeo
+>>> ebsd = mtex.mtexdata('small')
+>>> grains = mtex.calcGrains(ebsd[ebsd.isIndexed])
+>>> G = GmshGeo(grains)
+>>> G.mesh('small.msh')
+>>> G.savegeo('geometry.geo')
+>>> G.export_grain_props('grains.csv')
 """
 
 from __future__ import annotations
@@ -38,7 +39,15 @@ from .singular_points import SingularPoints
 
 
 class GeoSize(NamedTuple):
-    """Result of :meth:`GmshGeo.size`: number of grains and ROI dimensions."""
+    """Result of :meth:`GmshGeo.size`: number of grains and ROI dimensions.
+
+    Attributes
+    ----------
+    number_of_grains : int
+        Number of grains in the geometry.
+    roi : (2,) ndarray
+        Size of the ROI as ``[dx, dy]``.
+    """
 
     number_of_grains: int
     roi: np.ndarray
@@ -58,14 +67,28 @@ class GmshGeo:
     0-based indexing), ``G[[0, 2, 5]]`` a list of grains, and ``G['Forsterite']``
     all the grains of the named phase.
 
-    Attributes:
-        V: ``(n, 2)`` array of the vertex coordinates (BSpline knots).
-        segments: list of vertex-index sequences (1-based) defining the BSplines.
-        grains: list of :class:`Grain` (id, phase, loops, Euler angles).
-        singular_points: :class:`SingularPoints` (triple points, corners, ...).
-        interfaces: dict mapping an interface name (``'ROI Border'`` or
-            ``'Phase1 - Phase2'``) to the array of its segment ids.
-        resolution: approximate spatial resolution (mean vertex-to-vertex distance).
+    Parameters
+    ----------
+    grains : mtex.grain2d
+        The grains, e.g. ``grains = mtex.calcGrains(ebsd)``.
+    rectangular_roi : bool, optional
+        If True (default), make the border of the ROI perfectly rectangular.
+
+    Attributes
+    ----------
+    V : (n, 2) ndarray
+        Vertex coordinates (BSpline knots).
+    segments : list of (k,) ndarray
+        Vertex-index sequences (1-based) defining the BSplines.
+    grains : list of Grain
+        The grains (id, phase, loops, Euler angles).
+    singular_points : SingularPoints
+        Triple points, corners, ...
+    interfaces : dict of str to (m,) ndarray
+        Mapping of an interface name (``'ROI Border'`` or
+        ``'Phase1 - Phase2'``) to the array of its segment ids.
+    resolution : float
+        Approximate spatial resolution (mean vertex-to-vertex distance).
     """
 
     def __init__(self, grains, rectangular_roi: bool = True):
@@ -158,32 +181,72 @@ class GmshGeo:
         return copy.deepcopy(self)
 
     def size(self) -> GeoSize:
-        """Number of grains and size of the ROI as ``[dx, dy]``."""
+        """Number of grains and size of the ROI.
+
+        Returns
+        -------
+        GeoSize
+            Number of grains and size of the ROI as ``[dx, dy]``.
+        """
         vtx = self.V
         roi = np.array([vtx[:, 0].max() - vtx[:, 0].min(), vtx[:, 1].max() - vtx[:, 1].min()])
         return GeoSize(number_of_grains=len(self.grains), roi=roi)
 
     def segment_lengths(self) -> np.ndarray:
-        """Curvilinear length of each segment (B-spline approximation)."""
+        """Curvilinear length of each segment (B-spline approximation).
+
+        Returns
+        -------
+        (n_segments,) ndarray
+            Curvilinear length of each segment.
+        """
         return segment_lengths(self)
 
     # ------------------------------------------------------------------ geometry edits
 
     def fix_rectangular_roi(self) -> "GmshGeo":
-        """Make the border of the ROI perfectly rectangular (in place)."""
+        """Make the border of the ROI perfectly rectangular (in place).
+
+        Returns
+        -------
+        GmshGeo
+            ``self``, to allow chaining.
+        """
         _fix_rectangular_roi(self)
         return self
 
     def add_symmetry(self, direction: str):
         """Add symmetry conditions for periodic meshing.
 
-        Returns ``(G_sym, A_seg)`` with ``G_sym`` a new :class:`GmshGeo` and
-        ``A_seg`` the pairs of symmetric segment ids.
+        Parameters
+        ----------
+        direction : str
+            Symmetry direction: ``'x'``, ``'y'`` or ``'both'``.
+
+        Returns
+        -------
+        G_sym : GmshGeo
+            A new :class:`GmshGeo` with dummy singular points inserted on
+            opposite sides of the ROI.
+        A_seg : (n, 2) ndarray
+            The pairs of symmetric segment ids.
         """
         return _add_symmetry(self, direction)
 
     def regularize(self, epsilon: float | None = None) -> "GmshGeo":
-        """Collapse segments shorter than ``epsilon`` (default: resolution)."""
+        """Collapse segments shorter than ``epsilon``.
+
+        Parameters
+        ----------
+        epsilon : float, optional
+            Segments shorter than ``epsilon`` are collapsed into vertices;
+            by default the spatial resolution of the geometry.
+
+        Returns
+        -------
+        GmshGeo
+            ``self`` (modified in place), to allow chaining.
+        """
         return _regularize(self, epsilon)
 
     # ------------------------------------------------------------------ export
@@ -191,13 +254,43 @@ class GmshGeo:
     def savegeo(self, output_file_path: str, **kwargs) -> int:
         """Dump the geometry into an ASCII ``.geo`` file (Gmsh syntax).
 
-        Accepts the same options as :meth:`mesh`.
+        Parameters
+        ----------
+        output_file_path : str
+            Path of the file to write; the extension is forced to ``.geo``.
+        **kwargs
+            The same options as :meth:`mesh` (e.g. ``element_type='Tri'``).
+
+        Returns
+        -------
+        int
+            0 on success.
         """
         root, ext = os.path.splitext(str(output_file_path))
         filepath = str(output_file_path) if ext.lower() == ".geo" else root + ".geo"
         return self.mesh(filepath, **kwargs)
 
-    def mesh(self, filepath: str, **kwargs) -> int:
+    def mesh(
+        self,
+        filepath: str,
+        *,
+        element_size: float = 0.0,
+        thickness: float = 0.0,
+        gradient: float = 0.0,
+        element_type: str = "Wedge",
+        element_order: int = 1,
+        curvature: int = 0,
+        medium: tuple = (0.0, 0.0, 0.0),
+        medium_element_size: float = 0.0,
+        grain_prefix: str = "Grain_",
+        verbosity: int = 4,
+        partition: int = 0,
+        periodic: str = "none",
+        local_size: LocalSize | None = None,
+        layers: int = 1,
+        grain_boundaries_only: bool = False,
+        externalize_gbs: str = "",
+    ) -> int:
         """Mesh the geometry with Gmsh and export the mesh to ``filepath``.
 
         If ``filepath`` ends with ``.geo``, only the geometry file is written
@@ -205,34 +298,101 @@ class GmshGeo:
         with the Gmsh Python SDK, and the mesh is saved at ``filepath`` (the
         format is inferred from the extension, e.g. ``.msh``, ``.inp``).
 
-        Options (keyword arguments):
+        Parameters
+        ----------
+        filepath : str
+            Path of the mesh file to write (or of the ``.geo`` file to dump).
+        element_size : float, optional
+            Element size, by default 0 (the EBSD resolution of the geometry).
+        thickness : float, optional
+            Extrusion thickness for 3D meshes, by default 0 (the element
+            size). Incompatible with 2D element types.
+        gradient : float, optional
+            Size gradient slope ``k``: the element size grows as ``s + k*d``
+            at distance ``d`` from the grain boundaries, by default 0
+            (constant size). Inconsistent with ``curvature`` (a warning is
+            emitted if both are set).
+        element_type : str, optional
+            'Wedge' (default), 'Hex', 'Tet', 'Tri', 'Quad', 'HexOnly' or
+            'QuadOnly'. Aliases 'Tetrahedron', 'Hexahedron', 'Brick',
+            'Triangular', 'Quadrangular', ... are accepted.
+        element_order : int, optional
+            1 (default) or 2 for quadratic elements.
+        curvature : int, optional
+            Number of nodes per 2*pi for curvature-based sizing, by default 0
+            (disabled).
+        medium : tuple of float, optional
+            ``(dx, dy[, dz])`` dimensions of a surrounding medium embedding
+            the ROI, by default ``(0, 0, 0)`` (no medium).
+        medium_element_size : float, optional
+            Element size at the corners of the medium, by default 0 (computed
+            from the distance to the ROI). Requires ``medium`` to be set.
+        grain_prefix : str, optional
+            Prefix of the physical group names, ``'Grain_'`` by default; an
+            empty string gives plain numbering.
+        verbosity : int, optional
+            Gmsh verbosity, 0-10, by default 4.
+        partition : int, optional
+            Number of partitions for parallel computing, by default 0
+            (disabled).
+        periodic : str, optional
+            Periodicity direction: 'x', 'y', 'both' or 'none' (default).
+        local_size : LocalSize, optional
+            Per-grain element sizes and gradients, by default None.
+        layers : int, optional
+            Number of element layers through the thickness, by default 1.
+        grain_boundaries_only : bool, optional
+            If True, mesh only the grain boundaries (surfacic mesh), by
+            default False.
+        externalize_gbs : str, optional
+            If set, additionally write a surfacic grain-boundary-only mesh to
+            this path, by default ``''`` (disabled).
 
-        - ``element_size``: element size (default: the EBSD resolution).
-        - ``thickness``: extrusion thickness for 3D meshes (default: element size).
-        - ``gradient``: size gradient slope k, size = s + k*d from the boundaries.
-        - ``element_type``: 'Wedge' (default), 'Hex', 'Tet', 'Tri', 'Quad',
-          'HexOnly', 'QuadOnly' (aliases 'Tetrahedron', 'Hexahedron',
-          'Brick', 'Triangular', 'Quadrangular', ... accepted).
-        - ``element_order``: 1 (default) or 2 for quadratic elements.
-        - ``curvature``: np nodes per 2*pi for curvature-based sizing (0=off).
-        - ``medium``: (dx, dy[, dz]) embeds the ROI in a surrounding medium.
-        - ``medium_element_size``: element size at the corners of the medium.
-        - ``grain_prefix``: prefix for the physical group names (``'Grain_'`` default;
-          empty string for plain numbering).
-        - ``verbosity``: Gmsh verbosity 0-10 (default 4).
-        - ``partition``: create p partitions for parallel computing (0=off).
-        - ``periodic``: 'x', 'y', 'both' or 'none' (default).
-        - ``local_size``: a :class:`LocalSize` for per-grain element sizes.
-        - ``layers``: number of element layers through the thickness (default 1).
-        - ``grain_boundaries_only``: mesh only the grain boundaries (surfacic).
-        - ``externalize_gbs``: path of an additional surfacic GB-only mesh file.
+        Returns
+        -------
+        int
+            0 on success.
 
-        Returns 0 on success.
+        Raises
+        ------
+        ValueError
+            If an option value is invalid (unknown ``element_type`` or
+            ``periodic`` direction, ``medium_element_size`` without
+            ``medium``, ``thickness`` with a 2D element type, medium smaller
+            than the ROI, unknown grain id in ``local_size``, ...).
+        TypeError
+            If an unknown option is passed.
+
+        Examples
+        --------
+        >>> G.mesh('mesh.msh')                                        # 3D wedge, default size
+        >>> G.mesh('mesh_tri.msh', element_type='Tri', element_size=8.0)
+        >>> G.mesh('mesh_grad.msh', element_type='Tri', element_size=4.0, gradient=0.5)
+        >>> G.mesh('mesh_periodic_x.msh', element_type='Tri', periodic='x')
         """
-        o = MeshOptions.from_kwargs(kwargs)
+        options = dict(
+            element_size=element_size,
+            thickness=thickness,
+            gradient=gradient,
+            element_type=element_type,
+            element_order=element_order,
+            curvature=curvature,
+            medium=medium,
+            medium_element_size=medium_element_size,
+            grain_prefix=grain_prefix,
+            verbosity=verbosity,
+            partition=partition,
+            periodic=periodic,
+            local_size=local_size,
+            layers=layers,
+            grain_boundaries_only=grain_boundaries_only,
+            externalize_gbs=externalize_gbs,
+        )
+        o = MeshOptions(**options)
         if o.externalize_gbs:
-            rest = {k: v for k, v in kwargs.items() if k != "externalize_gbs"}
-            self.mesh(o.externalize_gbs, grain_boundaries_only=True, **rest)
+            rest = {k: v for k, v in options.items() if k != "externalize_gbs"}
+            rest["grain_boundaries_only"] = True
+            self.mesh(o.externalize_gbs, **rest)
 
         filepath = str(filepath)
         export_geo = os.path.splitext(filepath)[1].lower() == ".geo"
@@ -262,10 +422,22 @@ class GmshGeo:
     def export_grain_props(self, filename: str, *props) -> None:
         """Export grain properties as tab-separated ASCII (CSV-like) data.
 
-        By default exports GrainID, Phase and the Euler angles (radians).
-        ``props`` can be any of 'GrainID', 'Phase', 'PhaseID', 'Euler',
-        'Rodrigues', or 'PRISMS' alone (alias for GrainID, Rodrigues, PhaseID,
-        suitable for PRISMS-Plasticity).
+        Parameters
+        ----------
+        filename : str
+            Path of the output file.
+        *props : str
+            Properties to export: any combination of 'GrainID', 'Phase',
+            'PhaseID', 'Euler', 'Rodrigues', or 'PRISMS' alone (alias for
+            'GrainID', 'Rodrigues' and 'PhaseID', suitable for
+            PRISMS-Plasticity). By default 'GrainID', 'Phase' and 'Euler'
+            (angles in radians).
+
+        Raises
+        ------
+        ValueError
+            If a property name is unknown, or 'PRISMS' is combined with
+            other properties.
         """
         import mtex
 
@@ -339,6 +511,21 @@ class GmshGeo:
         Each segment is drawn as its B-spline curve (the same ``BSpline``
         entities written to the ``.geo`` file), sampled with ``nint`` points
         per knot interval; 2-point segments are straight lines.
+
+        Parameters
+        ----------
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw on; a new figure is created by default.
+        nint : int, optional
+            Number of points sampled per knot interval, by default 10.
+        **kwargs
+            Extra keyword arguments forwarded to
+            :meth:`matplotlib.axes.Axes.plot`.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The axes with the geometry.
         """
         import matplotlib.pyplot as plt
 
@@ -352,7 +539,18 @@ class GmshGeo:
         return ax
 
     def plot_singular_points(self, ax=None):
-        """Plot the singular points over the geometry."""
+        """Plot the singular points over the geometry.
+
+        Parameters
+        ----------
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw on; the geometry itself is plotted by default.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The axes with the singular points.
+        """
         import matplotlib.pyplot as plt
 
         if ax is None:

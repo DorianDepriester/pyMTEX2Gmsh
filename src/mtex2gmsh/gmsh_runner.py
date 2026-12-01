@@ -18,7 +18,25 @@ class GmshRunError(RuntimeError):
 def run_gmsh(geo_path: str, out_path: str, verbosity: int = 4) -> int:
     """Execute ``geo_path`` with Gmsh and write the mesh to ``out_path``.
 
-    Returns 0 on success; raises :class:`GmshRunError` otherwise.
+    Parameters
+    ----------
+    geo_path : str
+        Path of the ``.geo`` file to execute (``gmsh.merge``), which also
+        runs the ``Mesh 2`` / ``Mesh 3`` commands it contains.
+    out_path : str
+        Path of the mesh file to write.
+    verbosity : int, optional
+        Gmsh verbosity (``General.Verbosity``), by default 4.
+
+    Returns
+    -------
+    int
+        0 on success.
+
+    Raises
+    ------
+    GmshRunError
+        If the Gmsh SDK is missing or fails to mesh.
     """
     try:
         import gmsh
@@ -60,18 +78,35 @@ _VOLUME_FACES = {
 def read_surface_mesh(filepath: str, top_view: bool = True):
     """Read a Gmsh mesh file and extract its surface elements, grouped by physical group.
 
-    Returns ``(coords, groups)``: ``coords`` is the ``(n, 2)`` XY array of the
-    mesh nodes and ``groups`` a list of ``(label, polygons, lines)`` tuples,
-    one per physical group, where ``polygons`` is a list of ``(k, 2)`` arrays
-    (surface elements, drawn from their corner nodes so that quadratic
-    elements are rendered correctly) and ``lines`` a list of ``(k, 2)`` arrays
-    (1D elements). For 3D meshes (whose ``.msh`` usually stores only the volume
-    elements), the outer skin is rebuilt from the volume elements: a face seen
-    only once is on the boundary. With ``top_view=True`` (default), only the
-    top faces of that skin are kept (all their nodes at the maximum z), so that
-    projecting on XY shows the upper surface and not the back (z=0) faces;
-    pass ``top_view=False`` to get the whole skin. The Gmsh SDK is imported
-    lazily, like in :func:`run_gmsh`.
+    For 3D meshes (whose ``.msh`` usually stores only the volume elements),
+    the outer skin is rebuilt from the volume elements: a face seen only once
+    is on the boundary. The Gmsh SDK is imported lazily, like in
+    :func:`run_gmsh`.
+
+    Parameters
+    ----------
+    filepath : str
+        Path of the ``.msh`` file to read.
+    top_view : bool, optional
+        For 3D meshes, keep only the top faces of the outer skin (all their
+        nodes at the maximum z), so that projecting on XY shows the upper
+        surface and not the back (z=0) faces; pass False to get the whole
+        skin. By default True.
+
+    Returns
+    -------
+    coords : (n, 2) ndarray
+        XY coordinates of the mesh nodes.
+    groups : list of (str, list of (k, 2) ndarray, list of (k, 2) ndarray)
+        One ``(label, polygons, lines)`` tuple per physical group, where
+        ``polygons`` holds the surface elements (drawn from their corner
+        nodes so that quadratic elements are rendered correctly) and
+        ``lines`` the 1D elements.
+
+    Raises
+    ------
+    GmshRunError
+        If the Gmsh SDK is missing or fails to read the mesh.
     """
     try:
         import gmsh
