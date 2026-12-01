@@ -7,7 +7,7 @@ type: software
 authors:
   - family-names: Depriester
     given-names: Dorian
-version: 0.1.0
+version: 1.0.0
 date-released: "2026-12-01"
 repository-code: "https://github.com/DorianDepriester/pyMTEX2Gmsh"
 license: MIT

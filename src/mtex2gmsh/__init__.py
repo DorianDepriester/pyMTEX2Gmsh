@@ -27,7 +27,7 @@ from .segments import compute_segments
 from .singular_points import SingularPoints, find_singular_points
 from .mtex_compat import grain_num_pixel, grain_vertices, vtx_on_bounds
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "GmshGeo",
