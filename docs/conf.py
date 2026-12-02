@@ -21,6 +21,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx_gallery.gen_gallery",
     "sphinx_rtd_dark_mode",  # toggleable dark theme on the RTD theme
+    "sphinx_copybutton",  # "copy" button on every code block
 ]
 
 templates_path = ["_templates"]
