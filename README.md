@@ -59,6 +59,22 @@ the full documentation (installation, all meshing options, API reference, execut
 examples) lives in [`docs/`](docs/) and is built with Sphinx on
 [ReadTheDocs](https://pymtex2gmsh.readthedocs.io/).
 
+## Matlab vs Python implementation for MTEX2Gmsh
+
+Beside the obvious advantage of a free-to-use language, such as Python, compared to the proprietary Matlab language, this Python port was benchmarked against the original Matlab toolbox
+[MTEX2Gmsh](https://github.com/DorianDepriester/MTEX2Gmsh) on the four example
+datasets shipped with MTEX (`small`, `aachen`, `titanium`, `twins`), timing each
+step of the pipeline (loading the EBSD data, grain reconstruction with
+`calcGrains`, conversion of `grain2d` to `GmshGeo`, and meshing with `G.mesh`).
+
+The results show that:
+
+- converting the grains (`grain2d` → `GmshGeo`) is **about 20× faster** in Python;
+- meshing is **about 2× faster** in Python.
+
+The raw performance of the underlying (py)MTEX library is documented
+[on the MTEX website](https://mtex-toolbox.github.io/speed).
+
 ## Citation
 
 If you use **pyMTEX2Gmsh**, please cite **both** references:
