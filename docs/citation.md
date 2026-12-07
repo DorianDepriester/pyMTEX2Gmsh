@@ -1,6 +1,9 @@
 # Citation
 
-If you use this toolbox, please cite the original paper:
+If you use **pyMTEX2Gmsh**, please cite **both** references below: the original
+paper and this Python port.
+
+## Original paper (JOSS)
 
 ```bibtex
 @article{MTEX2Gmsh,
@@ -17,9 +20,23 @@ If you use this toolbox, please cite the original paper:
 }
 ```
 
+## Python port (Zenodo)
+
+```bibtex
+@software{pyMTEX2Gmsh,
+  doi = {10.5281/zenodo.24720819},
+  url = {https://doi.org/10.5281/zenodo.24720819},
+  year = {2026},
+  publisher = {Zenodo},
+  version = {v1.0.0},
+  author = {Dorian Depriester},
+  title = {pyMTEX2Gmsh (mtex2gmsh): Python port of MTEX2Gmsh for generating 2D/3D meshes from EBSD data}
+}
+```
+
 A ready-to-use `CITATION.cff` file is provided at the root of the repository;
 GitHub uses it for its “Cite this repository” button and can generate the BibTeX
-entry above from it.
+entries above from it.
 
 ## License
 

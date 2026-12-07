@@ -1,7 +1,13 @@
 # MTEX2Gmsh for Python
 
+[![PyPI Version](https://img.shields.io/pypi/v/mtex2gmsh)](https://pypi.org/project/mtex2gmsh/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/mtex2gmsh)](https://pypi.org/project/mtex2gmsh/)
 [![tests](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml/badge.svg)](https://github.com/DorianDepriester/pyMTEX2Gmsh/actions/workflows/tests.yml)
 [![Documentation Status](https://readthedocs.org/projects/pymtex2gmsh/badge/?version=latest)](https://pymtex2gmsh.readthedocs.io/)
+[![JOSS](https://joss.theoj.org/papers/10.21105/joss.02094/status.svg)](https://doi.org/10.21105/joss.02094)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720819.svg)](https://doi.org/10.5281/zenodo.24720819)
+
+
 
 Generate a conforming mesh from EBSD data processed with Python and MTEX.
 
@@ -53,11 +59,31 @@ the full documentation (installation, all meshing options, API reference, execut
 examples) lives in [`docs/`](docs/) and is built with Sphinx on
 [ReadTheDocs](https://pymtex2gmsh.readthedocs.io/).
 
+## Matlab vs Python implementation for MTEX2Gmsh
+
+Beside the obvious advantage of a free-to-use language, such as Python, compared to the proprietary Matlab language, this Python port was benchmarked against the original Matlab toolbox
+[MTEX2Gmsh](https://github.com/DorianDepriester/MTEX2Gmsh) on the four example
+datasets shipped with MTEX (`small`, `aachen`, `titanium`, `twins`), timing each
+step of the pipeline (loading the EBSD data, grain reconstruction with
+`calcGrains`, conversion of `grain2d` to `GmshGeo`, and meshing with `G.mesh`).
+
+The results show that:
+
+- converting the grains (`grain2d` → `GmshGeo`) is **about 20× faster** in Python;
+- meshing is **about 2× faster** in Python.
+
+The raw performance of the underlying (py)MTEX library is documented
+[on the MTEX website](https://mtex-toolbox.github.io/speed).
+
 ## Citation
 
-If you use this toolbox, please cite the original paper (Depriester & Kubler,
-JOSS 2020, [doi:10.21105/joss.02094](https://doi.org/10.21105/joss.02094)) — see
-[CITATION.cff](CITATION.cff), which GitHub picks up for its “Cite this repository” button.
+If you use **pyMTEX2Gmsh**, please cite **both** references:
+
+1. the original paper (Depriester & Kubler, JOSS 2020, [doi:10.21105/joss.02094](https://doi.org/10.21105/joss.02094));
+2. this Python port (Depriester, Zenodo 2026, [doi:10.5281/zenodo.24720819](https://doi.org/10.5281/zenodo.24720819)).
+
+See [CITATION.cff](CITATION.cff), which GitHub picks up for its “Cite this repository” button, and the
+[citation page](https://pymtex2gmsh.readthedocs.io/en/latest/citation.html) for ready-to-use BibTeX entries.
 
 ## License
 
