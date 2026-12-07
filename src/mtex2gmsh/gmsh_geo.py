@@ -20,6 +20,8 @@ from __future__ import annotations
 import copy
 import os
 import tempfile
+import time
+import warnings
 from typing import NamedTuple
 
 import numpy as np
@@ -416,7 +418,15 @@ class GmshGeo:
             status = run_gmsh(path_to_geo, filepath, verbosity=o.verbosity)
         finally:
             if not export_geo and os.path.exists(path_to_geo):
-                os.remove(path_to_geo)
+                max_attempts = 100
+                for attempt in range(max_attempts):
+                    try:
+                        os.remove(path_to_geo)
+                        break
+                    except PermissionError:
+                        if attempt == max_attempts-1:
+                            warnings.warn(f"Could not remove temporary file {path_to_geo!r}")
+                        time.sleep(0.1)
         return status
 
     def export_grain_props(self, filename: str, *props) -> None:
